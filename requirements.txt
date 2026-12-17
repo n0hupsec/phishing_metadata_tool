@@ -1,0 +1,4 @@
+olefile
+python-magic
+python-docx
+requests

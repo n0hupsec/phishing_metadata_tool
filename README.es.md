@@ -5,7 +5,9 @@
 
 Analiza adjuntos de correo electronico y sus cabeceras para puntuar el riesgo de phishing de 0 a 100, en texto o JSON.
 
-![Interfaz de Phishing Metadata Tool](docs/screenshot.png)
+<p align="center">
+  <img src="docs/screenshot.png" alt="Interfaz de Phishing Metadata Tool">
+</p>
 
 Que hace
 --------

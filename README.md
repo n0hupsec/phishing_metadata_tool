@@ -5,7 +5,9 @@
 
 Analyses email attachments and message headers to score phishing risk from 0 to 100, in text or JSON.
 
-![Phishing Metadata Tool interface](docs/screenshot.png)
+<p align="center">
+  <img src="docs/screenshot.png" alt="Phishing Metadata Tool interface">
+</p>
 
 What it does
 ------------

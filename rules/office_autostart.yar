@@ -1,4 +1,4 @@
-﻿rule office_autostart
+rule office_autostart
 {
     meta:
         description = "Auto-start routine inside an Office document"

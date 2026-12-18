@@ -1,4 +1,4 @@
-﻿rule script_launcher
+rule script_launcher
 {
     meta:
         description = "Command strings typical of a script dropper"

@@ -38,6 +38,8 @@ def test_render_text():
     assert "ASSESSMENT" in text
     assert "DANGEROUS" in text
     assert result["sha256"] in text
+    assert "date" in text
+    assert "time" in text
 
 
 def test_findings_sorted_by_points():

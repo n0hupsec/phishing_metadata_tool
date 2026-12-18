@@ -66,11 +66,25 @@ def _field(label, value):
     return "  {:<12}  {}".format(label, value)
 
 
+def _split_timestamp(value):
+    """Return (YY-MM-DD, HH:MM:SS) from an ISO 8601 UTC timestamp."""
+    if not value:
+        return "", ""
+    try:
+        stamp = datetime.strptime(value, "%Y-%m-%dT%H:%M:%SZ")
+    except ValueError:
+        return value, ""
+    return stamp.strftime("%y-%m-%d"), stamp.strftime("%H:%M:%S")
+
+
 def render_text(result):
     seal = "=" * WIDTH
     lines = [seal, "PHISHING METADATA TOOL {}".format(result.get("tool_version") or "")]
-    if result.get("generated_at"):
-        lines.append(result["generated_at"])
+    date_part, time_part = _split_timestamp(result.get("generated_at"))
+    if date_part:
+        lines.append(_field("date", date_part))
+    if time_part:
+        lines.append(_field("time", time_part))
     lines.append(seal)
 
     lines.append("")

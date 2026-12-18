@@ -10,7 +10,7 @@ def test_unsigned_pe():
     codes = {item["code"] for item in findings}
     assert "risky_extension" in codes
     assert "pe_unsigned" in codes
-    assert score == 75
+    assert score == 50
 
 
 def test_signed_pe():

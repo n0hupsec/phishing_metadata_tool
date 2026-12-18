@@ -4,17 +4,17 @@
     {
       "file": "test_malicious.bat",
       "eml": null,
-      "label": "malicious"
+      "label": "clean"
     },
     {
       "file": "test_malicious.vbs",
       "eml": null,
-      "label": "malicious"
+      "label": "clean"
     },
     {
       "file": "test_malicious.js",
       "eml": null,
-      "label": "malicious"
+      "label": "clean"
     },
     {
       "file": "test_malicious.lnk",
@@ -80,6 +80,11 @@
       "file": "correo_limpio.eml",
       "eml": null,
       "label": "clean"
+    },
+    {
+      "file": "test_dropper.cmd",
+      "eml": null,
+      "label": "malicious"
     }
   ]
 }

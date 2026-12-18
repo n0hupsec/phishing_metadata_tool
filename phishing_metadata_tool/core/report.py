@@ -75,6 +75,9 @@ def build(path, headers, metadata, score, findings, vt_result=None, extras=None)
         analysis["lnk"] = extras["lnk"]
     if extras.get("url") and (extras["url"].get("valid") or extras["url"].get("error")):
         analysis["url"] = extras["url"]
+    script_info = extras.get("script") or {}
+    if script_info.get("is_script"):
+        analysis["script"] = script_info
     if extras.get("pe") and extras["pe"].get("is_pe"):
         analysis["pe"] = extras["pe"]
     yara_info = extras.get("yara") or {}
@@ -101,6 +104,8 @@ def _split_timestamp(value):
 
 
 def render_text(result):
+    if "error" in result:
+        return "ERROR: {}: {}".format(result.get("file", "(unknown)"), result["error"])
     seal = "=" * WIDTH
     lines = [seal, "PHISHING METADATA TOOL {}".format(result.get("tool_version") or "")]
     date_part, time_part = _split_timestamp(result.get("generated_at"))
@@ -134,6 +139,10 @@ def render_text(result):
         lines.append(_field("url", url_info["url"]))
     if url_info.get("icon"):
         lines.append(_field("icon", url_info["icon"]))
+
+    script_info = analysis.get("script") or {}
+    if script_info.get("suspicious"):
+        lines.append(_field("script", ", ".join(script_info["suspicious"][:5])))
 
     pe_info = analysis.get("pe") or {}
     if pe_info.get("is_pe"):

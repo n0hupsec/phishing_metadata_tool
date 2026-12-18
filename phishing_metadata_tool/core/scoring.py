@@ -33,6 +33,7 @@ URGENCY_WORDS = (
 
 WEIGHTS = {
     "risky_extension": 50,
+    "script_suspicious": 60,
     "double_extension": 45,
     "rtl_override": 45,
     "macro_suspicious": 45,
@@ -49,7 +50,6 @@ WEIGHTS = {
     "macro_present": 25,
     "pdf_open_action": 25,
     "nested_archive_executable": 25,
-    "pe_unsigned": 25,
     "dkim_missing": 20,
     "generic_author": 20,
     "pdf_embedded": 20,
@@ -173,7 +173,18 @@ def calculate_risk_score(metadata, headers, path, vt_result=None, extras=None):
         add("urgency", "urgency language in metadata", WEIGHTS["urgency"])
 
     extension = os.path.splitext(path)[1].lower()
-    if extension in RISKY_EXTENSIONS:
+    script_info = extras.get("script") or {}
+    if script_info.get("is_script"):
+        suspicious_script = script_info.get("suspicious") or []
+        if suspicious_script:
+            add(
+                "script_suspicious",
+                "script runs: {}".format(", ".join(suspicious_script[:3])),
+                WEIGHTS["script_suspicious"],
+            )
+        else:
+            add("script_benign", "script with no suspicious commands", 0)
+    elif extension in RISKY_EXTENSIONS:
         add(
             "risky_extension",
             "risky extension: {}".format(extension),
@@ -247,7 +258,7 @@ def calculate_risk_score(metadata, headers, path, vt_result=None, extras=None):
                 label += " (self-signed)"
             add("pe_signed", label, 0)
         else:
-            add("pe_unsigned", "no embedded signature", WEIGHTS["pe_unsigned"])
+            add("pe_unsigned", "no embedded signature (Windows catalog signing not checked)", 0)
         if pe_info.get("packed"):
             add("pe_packed", "packed executable: high entropy section", WEIGHTS["pe_packed"])
 

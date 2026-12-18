@@ -9,8 +9,8 @@ import sys
 import tempfile
 
 from .core import (
-    email_parse, lnk, office, pdf, pe, report, scoring, urlfile,
-    virustotal, yara,
+    email_parse, lnk, office, pdf, pe, report, scoring, scripts,
+    urlfile, virustotal, yara,
 )
 from .core.extract import extract_metadata
 from .core.headers import extract_email_headers
@@ -34,6 +34,7 @@ def scan(paths, eml=None, api_key=None, password=None, yara_rules=None):
                 "url": urlfile.analyze(path),
                 "pe": pe.analyze(path),
                 "yara": yara.analyze(path, yara_rules),
+                "script": scripts.analyze(path),
                 "email": email_info,
             }
             score, findings = scoring.calculate_risk_score(

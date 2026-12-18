@@ -21,6 +21,8 @@ Las combinaciones sospechosas suben la puntuacion: el dominio del remitente no c
 
 El adjunto tambien se inspecciona por dentro: macros VBA (se reporta la macro, y las llamadas sospechosas dentro de ella suben la puntuacion), contenido activo de PDF (JavaScript, OpenAction, Launch, ficheros embebidos), accesos directos de Windows (`.lnk` interpretado con el formato MS-SHLLINK para exponer el destino, los argumentos y los nombres de shell items; `.url` comprobado por esquemas `file:`, `javascript:` y `data:`), documentos de Office con contrasena y archivos cifrados, adjuntos anidados (un zip dentro del correo que lleva un ejecutable, o un correo entero pegado dentro de otro correo) y ejecutables portables (firma Authenticode embebida con firmante y emisor, y secciones de entropia alta que apuntan a empaquetado).
 
+Los scripts de texto (.bat, .cmd, .vbs, .js, .ps1, .hta, .wsf) se leen y se buscan comandos peligrosos, de modo que un script benigno no se juzga solo por su extension.
+
 Se pueden ejecutar reglas YARA opcionales contra cada archivo con ``--yara-rules``; hay dos reglas de ejemplo en ``rules/``.
 
 Un ejemplo completo de deteccion de VBA con el informe que produce esta en [docs/vba-example.md](docs/vba-example.md).

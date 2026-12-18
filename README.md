@@ -2,34 +2,42 @@
 
 **[English](README.md)** \| **[Español](README.es.md)**
 
-Herramienta automatizada de análisis forense para correo electrónico diseñada para detectar amenazas a través de la inspección profunda de metadatos y cabeceras SMTP.
+Automated forensic analysis tool for email designed to detect threats through deep inspection of metadata and SMTP headers.
 
-## Descripción
+## Description
 
-Este proyecto implementa un pipeline de análisis inteligente que correlaciona información del archivo adjunto con los encabezados del correo electrónico. Utiliza técnicas heurísticas y reglas de negocio para evaluar el riesgo de seguridad de cada adjunto antes de que el usuario final lo abra.
+This project implements an intelligent analysis pipeline that correlates metadata from email attachments with SMTP headers. Uses heuristic techniques and business rules to evaluate the security risk of each attachment before the end user opens it.
 
-## Características Principales
+## What the tool does
 
-- **Extracción de Metadatos**: Lee información oculta en DOCX, PDF y otros formatos.
-- **Análisis de Headers**: Verifica la autenticidad del correo (SPF y DKIM).
-- **Detección de Domain Mismatch**: Detecta cuando el autor del archivo no coincide con el remitente.
-- **Riesgo de Ejecución**: Identifica archivos peligrosos (.exe, .bat, .vbs).
-- **Interfaz Gráfica (GUI)**: Interfaz moderna para uso fácil.
-- **VirusTotal**: (Opcional) Consulta en la nube.
+The goal is to prevent downloading infected or forged files. The tool analyzes two different sources:
+1. **The attachment**: Its metadata, type and author.
+2. **The email**: Its SMTP headers (SPF, DKIM) and sender.
 
-## Instalación
+If there is an inconsistency, the system automatically alerts.
+
+## Main Features
+
+- **Metadata Extraction**: Reads hidden information in DOCX, PDF and other formats.
+- **Header Analysis**: Verifies email authenticity (SPF and DKIM).
+- **Domain Mismatch Detection**: Detects when the file author does not match the sender.
+- **Execution Risk**: Identifies dangerous files (.exe, .bat, .vbs).
+- **Graphical Interface (GUI)**: Modern interface for easy use.
+- **VirusTotal**: (Optional) Cloud verification.
+
+## Installation
 
 `powershell
 py -m pip install -r requirements.txt
-Uso
-Interfaz Gráfica
+Usage
+Graphical Interface
 powershell
 py src\gui.py
-Línea de Comandos
+Command Line
 powershell
 py src\main.py --files archivo.docx --eml correo.eml
-Autor
+Author
 @n0hupsec - https://github.com/n0hupsec
 
-Licencia
+License
 MIT License

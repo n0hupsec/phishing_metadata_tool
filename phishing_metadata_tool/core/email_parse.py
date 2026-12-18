@@ -7,18 +7,23 @@ from email import policy
 from email.parser import BytesParser
 
 
-def _list_zip_names(data):
+def _analyze_zip(data):
+    """Return (names, encrypted) for a zip payload."""
     if not data:
-        return []
+        return [], False
     try:
         with zipfile.ZipFile(io.BytesIO(data)) as archive:
-            return archive.namelist()
+            names = archive.namelist()
+            encrypted = any(
+                bool(info.flag_bits & 0x1) for info in archive.infolist()
+            )
     except Exception:
-        return []
+        return [], False
+    return names, encrypted
 
 
 def analyze(path):
-    """Return a list of attachments, flagging nested messages and archives."""
+    """Return attachment list, flagging nested messages and archives."""
     result = {"attachments": [], "error": None}
     if not path:
         return result
@@ -39,6 +44,7 @@ def analyze(path):
                 "content_type": content_type,
                 "nested_message": True,
                 "zip_entries": [],
+                "zip_encrypted": False,
             })
             continue
         if not filename:
@@ -50,8 +56,11 @@ def analyze(path):
             "content_type": content_type,
             "nested_message": False,
             "zip_entries": [],
+            "zip_encrypted": False,
         }
         if content_type in ("application/zip", "application/x-zip-compressed"):
-            info["zip_entries"] = _list_zip_names(payload)
+            names, encrypted = _analyze_zip(payload)
+            info["zip_entries"] = names
+            info["zip_encrypted"] = encrypted
         result["attachments"].append(info)
     return result

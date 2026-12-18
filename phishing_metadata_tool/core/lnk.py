@@ -32,6 +32,7 @@ def _empty():
         "arguments": "",
         "working_dir": "",
         "icon": "",
+        "shell_names": [],
         "suspicious": [],
         "error": None,
     }
@@ -68,6 +69,56 @@ def _read_counted_string(data, offset):
     return raw.decode("utf-16-le", errors="ignore").rstrip("\x00"), offset
 
 
+def _parse_idlist(data, offset):
+    """Walk a LinkTargetIDList and pull out the shell item file names."""
+    if offset + 2 > len(data):
+        return [], offset
+    idlist_size = struct.unpack_from("<H", data, offset)[0]
+    offset += 2
+    end = offset + idlist_size
+    if end > len(data):
+        end = len(data)
+
+    names = []
+    while offset + 2 <= end:
+        item_size = struct.unpack_from("<H", data, offset)[0]
+        if item_size == 0:
+            offset += 2
+            break
+        if offset + item_size > end:
+            break
+        item = data[offset:offset + item_size]
+        offset += item_size
+
+        if item_size < 15:
+            continue
+        item_type = item[2]
+        if item_type not in (0x1F, 0x2F):
+            continue
+        try:
+            null_pos = item.index(b"\x00", 14)
+        except ValueError:
+            continue
+        ascii_name = item[14:null_pos].decode("cp1252", errors="ignore")
+        if not ascii_name:
+            continue
+
+        long_start = null_pos + 1
+        if long_start % 2 == 1:
+            long_start += 1
+        long_name = ""
+        pos = long_start
+        while pos + 2 <= item_size:
+            code = struct.unpack_from("<H", item, pos)[0]
+            if code == 0:
+                break
+            long_name += chr(code)
+            pos += 2
+        names.append(long_name if long_name else ascii_name)
+
+    return names, end
+
+
 def parse(path):
     result = _empty()
     try:
@@ -90,12 +141,10 @@ def parse(path):
     flags = struct.unpack_from("<I", data, 0x14)[0]
     offset = HEADER_SIZE
 
+    shell_names = []
     if flags & FLAG_HAS_IDLIST:
-        if offset + 2 > len(data):
-            result["error"] = "truncated IDList"
-            return result
-        idlist_size = struct.unpack_from("<H", data, offset)[0]
-        offset += 2 + idlist_size
+        shell_names, offset = _parse_idlist(data, offset)
+        result["shell_names"] = shell_names
 
     if flags & FLAG_HAS_LINKINFO:
         base = offset
@@ -144,9 +193,14 @@ def parse(path):
         value, offset = _read_counted_string(data, offset)
         result["icon"] = value
 
-    haystack = " ".join(
-        [result["target"], result["arguments"], result["working_dir"], result["icon"]]
-    ).lower()
+    if not result["target"] and shell_names:
+        result["target"] = "\\".join(shell_names)
+
+    parts = [
+        result["target"], result["arguments"], result["working_dir"],
+        result["icon"], " ".join(shell_names),
+    ]
+    haystack = " ".join(parts).lower()
     for keyword in SUSPICIOUS_KEYWORDS:
         if keyword in haystack and keyword not in result["suspicious"]:
             result["suspicious"].append(keyword)

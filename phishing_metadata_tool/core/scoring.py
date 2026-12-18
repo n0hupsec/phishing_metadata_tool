@@ -48,6 +48,8 @@ WEIGHTS = {
     "macro_present": 25,
     "pdf_open_action": 25,
     "nested_archive_executable": 25,
+    "encrypted_office": 20,
+    "encrypted_zip": 20,
     "dkim_missing": 20,
     "generic_author": 20,
     "pdf_embedded": 20,
@@ -84,6 +86,13 @@ def _nested_findings(email_info):
                 "nested_message",
                 "nested message inside email",
                 WEIGHTS["nested_message"],
+            ))
+        if entry.get("zip_encrypted") and "encrypted" not in observed:
+            observed.add("encrypted")
+            findings.append((
+                "encrypted_zip",
+                "encrypted archive: {}".format(entry.get("name", "archive")),
+                WEIGHTS["encrypted_zip"],
             ))
         for inner in entry.get("zip_entries") or []:
             inner_ext = os.path.splitext(inner)[1].lower()
@@ -180,16 +189,22 @@ def calculate_risk_score(metadata, headers, path, vt_result=None, extras=None):
         add("rtl_override", "right-to-left override in filename", WEIGHTS["rtl_override"])
 
     office = extras.get("office") or {}
-    if office.get("macro_present"):
-        add("macro_present", "VBA macro present", WEIGHTS["macro_present"])
-    suspicious_macros = office.get("suspicious") or []
-    if suspicious_macros:
-        keywords = ", ".join(suspicious_macros[:3])
+    if office.get("encrypted"):
         add(
-            "macro_suspicious",
-            "suspicious VBA: {}".format(keywords),
-            WEIGHTS["macro_suspicious"],
+            "encrypted_office",
+            "encrypted Office document",
+            WEIGHTS["encrypted_office"],
         )
+    elif office.get("macro_present"):
+        add("macro_present", "VBA macro present", WEIGHTS["macro_present"])
+        suspicious_macros = office.get("suspicious") or []
+        if suspicious_macros:
+            keywords = ", ".join(suspicious_macros[:3])
+            add(
+                "macro_suspicious",
+                "suspicious VBA: {}".format(keywords),
+                WEIGHTS["macro_suspicious"],
+            )
 
     pdf = extras.get("pdf") or {}
     if pdf.get("has_javascript"):

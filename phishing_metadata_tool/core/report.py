@@ -85,6 +85,8 @@ def render_text(result):
         lines.append(_field("arguments", lnk["arguments"]))
     if lnk.get("working_dir"):
         lines.append(_field("workdir", lnk["working_dir"]))
+    if lnk.get("shell_names"):
+        lines.append(_field("idlist", "\\".join(lnk["shell_names"])))
     url_info = analysis.get("url") or {}
     if url_info.get("url"):
         lines.append(_field("url", url_info["url"]))

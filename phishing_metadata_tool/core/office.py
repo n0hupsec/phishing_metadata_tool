@@ -8,6 +8,11 @@ try:
 except ImportError:
     VBA_Parser = None
 
+try:
+    import msoffcrypto
+except ImportError:
+    msoffcrypto = None
+
 MACRO_EXTENSIONS = (
     ".docm", ".dotm", ".xlsm", ".xltm", ".pptm", ".potm",
     ".docx", ".xlsx", ".pptx", ".doc", ".xls", ".ppt",
@@ -22,7 +27,12 @@ SUSPICIOUS_KEYWORDS = (
 
 
 def _empty():
-    return {"macro_present": False, "suspicious": [], "error": None}
+    return {
+        "macro_present": False,
+        "suspicious": [],
+        "encrypted": False,
+        "error": None,
+    }
 
 
 def scan_code(code):
@@ -37,18 +47,34 @@ def scan_code(code):
     return found
 
 
-def analyze(path):
-    """Return macro information for an Office file.
+def _is_encrypted(path):
+    """Return True for password-protected Office documents."""
+    if msoffcrypto is not None:
+        try:
+            with open(path, "rb") as handle:
+                office = msoffcrypto.OfficeFile(handle)
+                return bool(office.is_encrypted())
+        except Exception:
+            pass
+    try:
+        with open(path, "rb") as handle:
+            snapshot = handle.read(1024 * 1024)
+    except Exception:
+        return False
+    return b"EncryptedPackage" in snapshot or b"EncryptionInfo" in snapshot
 
-    Returns a dict with:
-      macro_present  bool
-      suspicious     list of suspicious keywords found in the VBA source
-      error          str or None
-    """
+
+def analyze(path):
+    """Return macro information for an Office file."""
     result = _empty()
     extension = os.path.splitext(path)[1].lower()
     if extension not in MACRO_EXTENSIONS:
         return result
+
+    if _is_encrypted(path):
+        result["encrypted"] = True
+        return result
+
     if VBA_Parser is None:
         result["error"] = "oletools not installed"
         return result

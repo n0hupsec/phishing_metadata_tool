@@ -41,8 +41,11 @@ with the same keyword list the parser uses. Reproduce with:
 Report excerpt:
 
     ======================================================================
-    PHISHING METADATA TOOL 2.5.0
-    ----------------------------------------------------------------------
+    PHISHING METADATA TOOL 2.7.0
+      date          26-12-18
+      time          12:30:44
+    ======================================================================
+
     ATTACHMENT
       name          demo_macro.docm
       type          Microsoft OOXML

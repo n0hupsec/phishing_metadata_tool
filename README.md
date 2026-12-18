@@ -17,7 +17,9 @@ Reads two sources and compares them:
 
 Suspicious combinations raise the score: sender domain differs from the attachment author, DKIM absent or invalid, SPF failure, DMARC failure, Reply-To or Return-Path misaligned with the sender, executable extension, double extension, right-to-left override in the filename, urgency language hidden in metadata.
 
-The attachment itself is inspected too: VBA macros (a macro is reported, and suspicious APIs inside it raise the score), PDF active content (JavaScript, OpenAction, Launch, embedded files), Windows shortcuts (`.lnk` parsed with the MS-SHLLINK format to expose the real target, arguments and shell item names; `.url` checked for `file:`, `javascript:` and `data:` schemes), password-protected Office documents and encrypted archives, and nested attachments (a zip inside the email carrying an executable, or a whole message attached to another message).
+The attachment itself is inspected too: VBA macros (a macro is reported, and suspicious APIs inside it raise the score), PDF active content (JavaScript, OpenAction, Launch, embedded files), Windows shortcuts (`.lnk` parsed with the MS-SHLLINK format to expose the real target, arguments and shell item names; `.url` checked for `file:`, `javascript:` and `data:` schemes), password-protected Office documents and encrypted archives, nested attachments (a zip inside the email carrying an executable, or a whole message attached to another message) and portable executables (embedded Authenticode signature with signer and issuer, and high-entropy sections that point to packing).
+
+Optional YARA rules can be run against every analysed file with ``--yara-rules``; two example rules ship in ``rules/``.
 
 A worked VBA example with the report it produces is in [docs/vba-example.md](docs/vba-example.md).
 

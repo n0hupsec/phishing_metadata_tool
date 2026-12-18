@@ -140,6 +140,21 @@
       "file": "correo_arc_forward.eml",
       "eml": "correo_arc_forward.eml",
       "label": "clean"
+    },
+    {
+      "file": "correo_lista_dkim_roto.eml",
+      "eml": "correo_lista_dkim_roto.eml",
+      "label": "malicious"
+    },
+    {
+      "file": "correo_forward_fecha_mala.eml",
+      "eml": "correo_forward_fecha_mala.eml",
+      "label": "malicious"
+    },
+    {
+      "file": "correo_arc_cv_fail.eml",
+      "eml": "correo_arc_cv_fail.eml",
+      "label": "malicious"
     }
   ]
 }

@@ -18,7 +18,13 @@ from .core.headers import extract_email_headers
 MAX_FILE_SIZE = 100 * 1024 * 1024
 
 
-def scan(paths, eml=None, api_key=None, password=None, yara_rules=None):
+def scan(paths, eml=None, api_key=None, password=None, yara_rules=None, sandbox=False, timeout=30):
+    if sandbox:
+        from .core.sandbox import run_file
+        return [
+            run_file(p, eml, api_key, password, yara_rules, timeout=timeout)
+            for p in paths
+        ]
     headers = extract_email_headers(eml)
     email_info = email_parse.analyze(eml) if eml else {"attachments": [], "error": None}
     results = []
@@ -73,6 +79,10 @@ def main(argv=None):
         "--yara-rules", "--yara_rules", dest="yara_rules",
         help="directory with .yar rules (requires yara-python)",
     )
+    parser.add_argument("--no-sandbox", dest="no_sandbox", action="store_true",
+                        help="analyse in-process without subprocess isolation")
+    parser.add_argument("--timeout", type=int, default=30,
+                        help="per-file analysis timeout in seconds (sandbox)")
     parser.add_argument("--format", choices=("text", "json"), default="text")
     parser.add_argument("--output", "-o", help="write the report to a file")
     args = parser.parse_args(argv)

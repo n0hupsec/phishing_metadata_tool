@@ -226,7 +226,7 @@ class PhishingScannerGUI:
 
     def _worker(self, files, eml, api_key):
         try:
-            results = scan(files, eml, api_key)
+            results = scan(files, eml, api_key, sandbox=True)
         except Exception as exc:
             results = [{"file": name, "error": str(exc)} for name in files]
         self._queue.put(results)

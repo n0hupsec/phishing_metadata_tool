@@ -22,9 +22,15 @@ python-docx, pefile, yara-python). Report those upstream.
 - Signature and header proofs (List-Id, Resent-Date, ARC-Seal) are not verified
   cryptographically. An attacker who crafts consistent headers can lower the
   score of a message. Full DKIM/ARC verification is not implemented.
-- The tool reads attacker-controlled files in-process. It imposes a 100 MB size
-  limit and rejects truncated OOXML before parsing, but does not run the
-  parsers in a sandbox. Analyse untrusted files on a disposable machine or
-  inside a container.
+- The tool reads attacker-controlled files in a child process with a wall-clock
+  timeout (default 30 seconds; override with --timeout). Parser crashes and hangs
+  are isolated from the parent process, but this is not an OS-level security
+  sandbox: a crafted file can still exhaust CPU or memory within the timeout.
+  Analyse untrusted files inside a container or on a disposable machine.
+- Signature and header proofs (List-Id, Resent-Date, ARC-Seal) are validated
+  structurally only: the signature is not verified against a public key. The
+  tool checks that the RFC 6376 fields are present and well formed, and that
+  the List-Id domain matches the sender. A crafted well-formed header can still
+  lower the score of a message. Full DKIM/ARC verification is not implemented.
 - VirusTotal lookups are hash-only; the file is never uploaded. If the hash is
   not known to VirusTotal the result is unknown.

@@ -7,6 +7,6 @@ List-Id: Noticias <noticias.lists.empresa-real.com>
 List-Unsubscribe: <https://lists.empresa-real.com/unsub>
 Precedence: list
 Received-SPF: pass
-DKIM-Signature: v=1; a=rsa-sha256; d=esp.example.net; s=mail
+DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed; d=esp.example.net; s=mail; h=from:to:subject; bh=AAAA; b=BBBB
 
 Contenido del boletin.

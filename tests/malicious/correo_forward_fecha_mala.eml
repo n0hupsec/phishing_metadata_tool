@@ -1,0 +1,9 @@
+From: jefe@empresa-real.com
+To: mario@empresa-real.com
+Subject: Fwd: propuesta
+Resent-From: mario@empresa-real.com
+Resent-Date: not-a-date
+Received-SPF: fail
+DKIM-Signature: v=1; a=rsa-sha256; d=empresa-real.com; s=mail
+
+Te reenvio la propuesta.

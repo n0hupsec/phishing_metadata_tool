@@ -132,7 +132,9 @@ LIST_COMPANIONS = ("List-Unsubscribe", "List-Post", "List-Subscribe", "List-Help
 
 
 def _list_mail_proof(headers, sender_domain, return_domain):
-    """List-Id with a related domain and a companion list header."""
+    """List-Id with a related domain, companion header and well-formed DKIM."""
+    if not headers.get("DKIM-Structurally-Valid"):
+        return False
     match = LIST_ID_RE.search(headers.get("List-Id") or "")
     if not match:
         return False
@@ -144,10 +146,10 @@ def _list_mail_proof(headers, sender_domain, return_domain):
 
 
 def _forwarded_proof(headers):
-    """Resent-From with Resent-Date, or an ARC chain sealed and reported."""
-    if headers.get("Resent-From") and headers.get("Resent-Date"):
+    """Resent-From with a parseable Resent-Date, or a well-formed ARC chain."""
+    if headers.get("Resent-From") and headers.get("Resent-Date-Valid"):
         return True
-    return bool(headers.get("ARC-Authentication-Results")) and bool(headers.get("ARC-Seal"))
+    return bool(headers.get("ARC-Authentication-Results")) and bool(headers.get("ARC-Seal-Valid"))
 
 
 def calculate_risk_score(metadata, headers, path, vt_result=None, extras=None):

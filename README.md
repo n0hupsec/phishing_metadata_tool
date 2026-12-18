@@ -1,7 +1,7 @@
 ﻿Phishing Metadata Tool v2.1
 ============================
 
-English | Espanol
+[English](README.md) | [Espanol](README.es.md)
 
 Forensic analysis of email attachments. Correlates attachment metadata with SMTP headers and returns a risk score from 0 to 100.
 
@@ -64,7 +64,6 @@ Scoring
 | DKIM missing | +20 |
 | Generic author | +20 |
 | Urgency language | +15 |
-| SPF pass | -10 |
 | No usable metadata | +5 |
 
 Bands: 0-29 safe, 30-69 suspicious, 70-100 dangerous.

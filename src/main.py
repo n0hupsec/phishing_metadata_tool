@@ -55,7 +55,6 @@ URGENCY_WORDS = (
 WEIGHTS = {
     "dkim_missing": 20,
     "spf_fail": 30,
-    "spf_pass": -10,
     "domain_mismatch": 40,
     "generic_author": 20,
     "urgency": 15,
@@ -180,7 +179,6 @@ def calculate_risk_score(metadata, headers, path, vt_result=None):
             score += WEIGHTS["spf_fail"]
             reasons.append("SPF fallido")
         elif "pass" in spf:
-            score += WEIGHTS["spf_pass"]
             reasons.append("SPF valido")
 
     author = (metadata.get("author") or "").lower()

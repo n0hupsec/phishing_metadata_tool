@@ -1,5 +1,5 @@
 ﻿# -*- coding: utf-8 -*-
-"""Regression tests for the scoring engine."""
+"""Regression tests for the scoring engine and GUI startup."""
 
 import os
 import sys
@@ -21,7 +21,7 @@ CASES = [
 ]
 
 
-def main():
+def run_scoring_cases():
     folder = os.path.join(ROOT, "tests", "malicious")
     failures = 0
 
@@ -42,6 +42,48 @@ def main():
             for reason in reasons:
                 print("         {}".format(reason))
 
+    return failures
+
+
+def run_gui_smoke():
+    try:
+        import tkinter as tk
+        import gui as gui_module
+    except Exception as exc:
+        print("[SKIP] GUI no importable: {}".format(exc))
+        return 0
+
+    if not os.path.exists(gui_module.MAIN_SCRIPT):
+        print("[FAIL] gui.MAIN_SCRIPT no existe: {}".format(gui_module.MAIN_SCRIPT))
+        return 1
+
+    try:
+        root = tk.Tk()
+    except Exception as exc:
+        print("[SKIP] sin display: {}".format(exc))
+        return 0
+
+    try:
+        root.withdraw()
+        app = gui_module.PhishingScannerGUI(root)
+        root.update_idletasks()
+        assert app.selected_files == []
+        assert app.eml_path == ""
+        root.destroy()
+        print("[OK] GUI construye sin errores, MAIN_SCRIPT resuelve")
+        return 0
+    except Exception as exc:
+        print("[FAIL] GUI: {}".format(exc))
+        try:
+            root.destroy()
+        except Exception:
+            pass
+        return 1
+
+
+def main():
+    failures = run_scoring_cases()
+    failures += run_gui_smoke()
     print("")
     print("{} fallos".format(failures))
     return 1 if failures else 0

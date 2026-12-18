@@ -1,7 +1,7 @@
 ﻿Phishing Metadata Tool v2.1
 ============================
 
-English | Espanol
+[English](README.md) | [Espanol](README.es.md)
 
 Analisis forense de adjuntos de correo electronico. Correlaciona los metadatos del archivo con las cabeceras SMTP y devuelve una puntuacion de riesgo de 0 a 100.
 
@@ -64,7 +64,6 @@ Puntuacion
 | DKIM ausente | +20 |
 | Autor generico | +20 |
 | Lenguaje de urgencia | +15 |
-| SPF valido | -10 |
 | Sin metadatos utiles | +5 |
 
 Bandas: 0-29 seguro, 30-69 sospechoso, 70-100 peligroso.

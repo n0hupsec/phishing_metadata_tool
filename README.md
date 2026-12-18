@@ -6,6 +6,9 @@ Phishing Metadata Tool
 Analyses email attachments and message headers to score phishing risk from 0
 to 100, in text or JSON.
 
+Runs entirely on the local machine. The only network request is a hash to
+VirusTotal when an API key is provided; the file itself is never uploaded.
+
 <p align="center">
   <img src="docs/screenshot.png" alt="Phishing Metadata Tool interface">
 </p>
@@ -19,10 +22,9 @@ Reads two sources and compares them:
 - The email: From, Received-SPF, DKIM-Signature, Authentication-Results,
   Reply-To, Return-Path.
 
-The score comes from metadata, SMTP headers (SPF, DKIM, DMARC), the attachment
+The score comes from metadata, SMTP headers (SPF, DKIM, DMARC) and the attachment
 structure (macros, active PDF content, shortcuts, archives, nested messages,
-executables, text scripts) and, optionally, a VirusTotal lookup by SHA-256
-(the file never leaves the host).
+executables, text scripts).
 
 Installation
 ------------

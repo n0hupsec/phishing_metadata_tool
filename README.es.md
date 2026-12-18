@@ -6,6 +6,9 @@ Phishing Metadata Tool
 Analiza adjuntos de correo electronico y sus cabeceras para puntuar el riesgo
 de phishing de 0 a 100, en texto o JSON.
 
+Funciona 100% en local. La unica peticion de red es un hash a VirusTotal cuando
+se proporciona una clave de API; el archivo nunca se sube.
+
 <p align="center">
   <img src="docs/screenshot.png" alt="Interfaz de Phishing Metadata Tool">
 </p>
@@ -19,11 +22,9 @@ Lee dos fuentes y las compara:
 - El correo: From, Received-SPF, DKIM-Signature, Authentication-Results,
   Reply-To, Return-Path.
 
-La puntuacion sale de los metadatos, las cabeceras SMTP (SPF, DKIM, DMARC), la
+La puntuacion sale de los metadatos, las cabeceras SMTP (SPF, DKIM, DMARC) y la
 estructura del adjunto (macros, contenido activo de PDF, accesos directos,
-archivos comprimidos, mensajes anidados, ejecutables, scripts de texto) y,
-opcionalmente, una consulta a VirusTotal por SHA-256 (el archivo nunca sale de
-la maquina).
+archivos comprimidos, mensajes anidados, ejecutables, scripts de texto).
 
 Instalacion
 -----------

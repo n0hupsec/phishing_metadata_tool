@@ -19,6 +19,25 @@ ACTION = {
     "safe": "no action required",
 }
 
+VERDICTS = {
+    "dangerous": (
+        "This attachment is very likely malicious.",
+        "Do not open it. Delete the email and report it to your security team.",
+    ),
+    "suspicious": (
+        "This attachment is suspicious.",
+        "Confirm with the sender through a different channel before opening it.",
+    ),
+    "low": (
+        "No strong indicators, but the file is not fully trusted.",
+        "Open it only if you were expecting it.",
+    ),
+    "safe": (
+        "No phishing indicators were found in this attachment.",
+        "No action required. Stay alert if you were not expecting the email.",
+    ),
+}
+
 METADATA_FIELDS = ("author", "modified_by", "creator", "producer", "title", "comments")
 HEADER_FIELDS = ("From", "Reply-To", "Return-Path", "To", "Subject")
 
@@ -35,6 +54,10 @@ def build(path, headers, metadata, score, findings, vt_result=None, extras=None)
         "mime": get_mime_type(path),
         "score": score,
         "severity": severity(score),
+        "verdict": {
+            "headline": VERDICTS.get(severity(score), VERDICTS["safe"])[0],
+            "advice": VERDICTS.get(severity(score), VERDICTS["safe"])[1],
+        },
         "findings": [dict(item) for item in findings],
         "metadata": dict(metadata),
         "headers": dict(headers),
@@ -182,6 +205,15 @@ def render_text(result):
     lines.append(_field("score", "{}/100".format(result.get("score"))))
     lines.append(_field("severity", (result.get("severity") or "").upper()))
     lines.append(_field("action", ACTION.get(result.get("severity"), "")))
+
+    verdict = result.get("verdict") or {}
+    if verdict:
+        lines.append("")
+        lines.append("VERDICT")
+        if verdict.get("headline"):
+            lines.append("  " + verdict["headline"])
+        if verdict.get("advice"):
+            lines.append("  " + verdict["advice"])
 
     findings = sorted(
         result.get("findings") or [],

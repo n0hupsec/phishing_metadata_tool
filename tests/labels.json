@@ -1,0 +1,85 @@
+{
+  "threshold": 30,
+  "entries": [
+    {
+      "file": "test_malicious.bat",
+      "eml": null,
+      "label": "malicious"
+    },
+    {
+      "file": "test_malicious.vbs",
+      "eml": null,
+      "label": "malicious"
+    },
+    {
+      "file": "test_malicious.js",
+      "eml": null,
+      "label": "malicious"
+    },
+    {
+      "file": "test_malicious.lnk",
+      "eml": null,
+      "label": "malicious"
+    },
+    {
+      "file": "test_idlist_only.lnk",
+      "eml": null,
+      "label": "malicious"
+    },
+    {
+      "file": "test_evil.url",
+      "eml": null,
+      "label": "malicious"
+    },
+    {
+      "file": "phishing_test.docx",
+      "eml": "prueba_correo.eml",
+      "label": "malicious"
+    },
+    {
+      "file": "prueba_maliciosa.docx",
+      "eml": "prueba_correo.eml",
+      "label": "malicious"
+    },
+    {
+      "file": "prueba_maliciosa.pdf",
+      "eml": "prueba_correo.eml",
+      "label": "malicious"
+    },
+    {
+      "file": "prueba_urgencia.docx",
+      "eml": "prueba_correo.eml",
+      "label": "malicious"
+    },
+    {
+      "file": "test_javascript.pdf",
+      "eml": "correo_nested.eml",
+      "label": "malicious"
+    },
+    {
+      "file": "informe.docx",
+      "eml": "correo_limpio.eml",
+      "label": "clean"
+    },
+    {
+      "file": "clean_company.docx",
+      "eml": "correo_limpio.eml",
+      "label": "clean"
+    },
+    {
+      "file": "clean_company.pdf",
+      "eml": "correo_limpio.eml",
+      "label": "clean"
+    },
+    {
+      "file": "prueba_segura.txt",
+      "eml": null,
+      "label": "clean"
+    },
+    {
+      "file": "correo_limpio.eml",
+      "eml": null,
+      "label": "clean"
+    }
+  ]
+}

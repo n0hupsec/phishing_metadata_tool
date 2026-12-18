@@ -46,3 +46,9 @@ def test_findings_sorted_by_points():
     result = build_sample("prueba_maliciosa.docx", "prueba_correo.eml")
     text = report.render_text(result)
     assert text.index("+40") < text.index("+30") < text.index("+20")
+
+def test_verdict_present():
+    result = build_sample("prueba_maliciosa.docx", "prueba_correo.eml")
+    assert result["verdict"]["headline"]
+    assert result["verdict"]["advice"]
+    assert "VERDICT" in report.render_text(result)

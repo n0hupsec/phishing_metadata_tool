@@ -4,7 +4,9 @@
 import argparse
 import json
 import os
+import shutil
 import sys
+import tempfile
 
 from .core import (
     email_parse, lnk, office, pdf, pe, report, scoring, urlfile,
@@ -50,16 +52,14 @@ def main(argv=None):
         prog="phishing-tool",
         description="Forensic analysis of email attachments via metadata and SMTP headers.",
     )
-    parser.add_argument("--files", nargs="+", required=True, help="files to analyse")
-    parser.add_argument("--eml", help="originating .eml message")
+    parser.add_argument("--files", nargs="*", default=[], help="files to analyse")
+    parser.add_argument("--eml", help="originating .eml message; its attachments are analysed when no --files are given")
     parser.add_argument(
         "--api-key", "--api_key", dest="api_key",
         default=os.environ.get("VT_API_KEY"),
         help="VirusTotal API key, hash-only lookup",
     )
-    parser.add_argument(
-        "--password", help="password for encrypted Office documents",
-    )
+    parser.add_argument("--password", help="password for encrypted Office documents")
     parser.add_argument(
         "--yara-rules", "--yara_rules", dest="yara_rules",
         help="directory with .yar rules (requires yara-python)",
@@ -68,10 +68,26 @@ def main(argv=None):
     parser.add_argument("--output", "-o", help="write the report to a file")
     args = parser.parse_args(argv)
 
-    results = scan(
-        args.files, args.eml, args.api_key,
-        password=args.password, yara_rules=args.yara_rules,
-    )
+    files = list(args.files)
+    tempdir = None
+    if not files and args.eml:
+        tempdir = tempfile.mkdtemp(prefix="phishing-tool-")
+        files = email_parse.save_attachments(args.eml, tempdir)
+        if not files:
+            print("no attachments found in {}".format(args.eml))
+            shutil.rmtree(tempdir, ignore_errors=True)
+            return 2
+    if not files:
+        parser.error("--files or --eml is required")
+
+    try:
+        results = scan(
+            files, args.eml, args.api_key,
+            password=args.password, yara_rules=args.yara_rules,
+        )
+    finally:
+        if tempdir:
+            shutil.rmtree(tempdir, ignore_errors=True)
 
     if args.format == "json":
         payload = json.dumps(results, indent=2, ensure_ascii=False)

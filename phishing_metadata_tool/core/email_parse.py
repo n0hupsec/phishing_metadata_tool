@@ -2,6 +2,7 @@
 """Email structure: nested messages and archive contents."""
 
 import io
+import os
 import zipfile
 from email import policy
 from email.parser import BytesParser
@@ -64,3 +65,35 @@ def analyze(path):
             info["zip_encrypted"] = encrypted
         result["attachments"].append(info)
     return result
+
+def save_attachments(path, directory):
+    """Write attachments from a message to directory; returns written paths."""
+    written = []
+    if not path:
+        return written
+    try:
+        with open(path, "rb") as handle:
+            message = BytesParser(policy=policy.default).parse(handle)
+    except Exception:
+        return written
+    os.makedirs(directory, exist_ok=True)
+    for index, part in enumerate(message.walk()):
+        content_type = part.get_content_type()
+        filename = part.get_filename()
+        if content_type == "message/rfc822":
+            payload = part.as_bytes()
+            filename = filename or "nested-{}.eml".format(index)
+        else:
+            payload = part.get_payload(decode=True)
+        if payload is None or not filename:
+            continue
+        safe = os.path.basename(filename)
+        if not safe or safe in (".", ".."):
+            continue
+        target = os.path.join(directory, safe)
+        if os.path.exists(target):
+            target = os.path.join(directory, "{}-{}".format(index, safe))
+        with open(target, "wb") as out:
+            out.write(payload)
+        written.append(target)
+    return written

@@ -1,7 +1,10 @@
 ﻿# -*- coding: utf-8 -*-
 """PDF structure inspection for active content."""
 
+import logging
 import os
+
+logging.getLogger("pypdf").setLevel(logging.ERROR)
 
 try:
     from pypdf import PdfReader

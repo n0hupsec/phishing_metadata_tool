@@ -1,4 +1,4 @@
-﻿# -*- coding: utf-8 -*-
+# -*- coding: utf-8 -*-
 """VirusTotal lookups by SHA-256. The file is never uploaded."""
 
 try:

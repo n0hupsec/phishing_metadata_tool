@@ -1,4 +1,4 @@
-﻿# -*- coding: utf-8 -*-
+# -*- coding: utf-8 -*-
 """Indicator unit tests."""
 
 from phishing_metadata_tool.core import indicators

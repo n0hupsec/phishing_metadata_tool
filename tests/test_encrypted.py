@@ -1,4 +1,4 @@
-﻿# -*- coding: utf-8 -*-
+# -*- coding: utf-8 -*-
 """Encrypted Office and ZIP detection tests."""
 
 from phishing_metadata_tool.core import email_parse, office, scoring

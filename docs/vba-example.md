@@ -1,4 +1,4 @@
-﻿VBA macro detection example
+VBA macro detection example
 ===========================
 
 `phishing_metadata_tool/core/office.py` opens the OLE `vbaProject.bin`

@@ -1,4 +1,4 @@
-﻿# -*- coding: utf-8 -*-
+# -*- coding: utf-8 -*-
 """Windows Shell Link (.lnk) inspection."""
 
 import os

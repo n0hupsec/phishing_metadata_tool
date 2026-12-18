@@ -1,4 +1,4 @@
-﻿# -*- coding: utf-8 -*-
+# -*- coding: utf-8 -*-
 """Encrypted Office decryption tests."""
 
 from phishing_metadata_tool.core import office

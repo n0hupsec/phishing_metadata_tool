@@ -1,4 +1,4 @@
-﻿# -*- coding: utf-8 -*-
+# -*- coding: utf-8 -*-
 """Windows Internet Shortcut (.url) inspection."""
 
 import os

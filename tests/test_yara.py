@@ -1,4 +1,4 @@
-﻿# -*- coding: utf-8 -*-
+# -*- coding: utf-8 -*-
 """YARA integration tests."""
 
 from phishing_metadata_tool.core import yara

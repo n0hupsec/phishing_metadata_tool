@@ -1,4 +1,4 @@
-﻿# -*- coding: utf-8 -*-
+# -*- coding: utf-8 -*-
 """Generate the feather application icon.
 
 Requires Pillow. Development tool only; generated assets are committed.

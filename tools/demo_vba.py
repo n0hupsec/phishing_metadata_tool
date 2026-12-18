@@ -1,4 +1,4 @@
-﻿# -*- coding: utf-8 -*-
+# -*- coding: utf-8 -*-
 """Print the report the tool would emit for a macro-enabled attachment."""
 
 import os

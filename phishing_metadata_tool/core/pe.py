@@ -1,4 +1,4 @@
-﻿# -*- coding: utf-8 -*-
+# -*- coding: utf-8 -*-
 """Portable Executable inspection: Authenticode and packing."""
 
 import math

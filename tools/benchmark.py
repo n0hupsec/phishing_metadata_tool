@@ -1,4 +1,4 @@
-﻿# -*- coding: utf-8 -*-
+# -*- coding: utf-8 -*-
 """Score a labelled corpus and report detection metrics.
 
 The corpus lives in tests/labels.json with entries relative to

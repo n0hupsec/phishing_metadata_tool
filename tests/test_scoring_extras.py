@@ -1,4 +1,4 @@
-﻿# -*- coding: utf-8 -*-
+# -*- coding: utf-8 -*-
 """Scoring with extras (office, pdf, email) tests."""
 
 from phishing_metadata_tool.core import scoring

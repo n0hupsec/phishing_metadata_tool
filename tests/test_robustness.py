@@ -1,4 +1,4 @@
-﻿# -*- coding: utf-8 -*-
+# -*- coding: utf-8 -*-
 """Corrupted and edge-case inputs must not crash the analyzer."""
 
 import pytest

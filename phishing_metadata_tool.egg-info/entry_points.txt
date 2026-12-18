@@ -1,0 +1,2 @@
+[console_scripts]
+phishing-tool = src.main:main

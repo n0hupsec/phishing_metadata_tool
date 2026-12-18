@@ -36,6 +36,12 @@ Instalacion
 
     py -m pip install -r requirements.txt
 
+O instala el paquete con su entry point de consola:
+
+    py -m pip install .
+
+    phishing-tool --files archivo.docx --eml correo.eml
+
 Uso
 ---
 

@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "phishing-metadata-tool"
-version = "2.1.0"
+version = "2.2.0"
 description = "Forensic analysis of email attachments through metadata and SMTP headers."
 readme = "README.md"
 requires-python = ">=3.10"
@@ -24,7 +24,15 @@ Homepage = "https://github.com/n0hupsec/phishing_metadata_tool"
 Source = "https://github.com/n0hupsec/phishing_metadata_tool"
 
 [project.scripts]
-phishing-tool = "src.main:main"
+phishing-tool = "phishing_metadata_tool.main:main"
 
-[tool.setuptools]
-packages = ["src"]
+[project.optional-dependencies]
+dev = ["pytest>=7"]
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["phishing_metadata_tool*"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]

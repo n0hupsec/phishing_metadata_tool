@@ -1,0 +1,65 @@
+﻿# -*- coding: utf-8 -*-
+"""Command line interface."""
+
+import argparse
+import json
+import os
+import sys
+
+from .core import report, scoring, virustotal
+from .core.extract import extract_metadata
+from .core.headers import extract_email_headers
+
+
+def scan(paths, eml=None, api_key=None):
+    headers = extract_email_headers(eml)
+    results = []
+    for path in paths:
+        if not os.path.exists(path):
+            results.append({"file": path, "error": "not found"})
+            continue
+        try:
+            metadata = extract_metadata(path)
+            vt_result = virustotal.lookup(path, api_key)
+            score, reasons = scoring.calculate_risk_score(metadata, headers, path, vt_result)
+            results.append(report.build(path, headers, metadata, score, reasons, vt_result))
+        except Exception as exc:
+            results.append({"file": path, "error": str(exc)})
+    return results
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(
+        prog="phishing-tool",
+        description="Forensic analysis of email attachments via metadata and SMTP headers.",
+    )
+    parser.add_argument("--files", nargs="+", required=True, help="files to analyse")
+    parser.add_argument("--eml", help="originating .eml message")
+    parser.add_argument(
+        "--api-key", "--api_key", dest="api_key",
+        default=os.environ.get("VT_API_KEY"),
+        help="VirusTotal API key, hash-only lookup",
+    )
+    parser.add_argument("--format", choices=("text", "json"), default="text")
+    parser.add_argument("--output", "-o", help="write the report to a file")
+    args = parser.parse_args(argv)
+
+    results = scan(args.files, args.eml, args.api_key)
+
+    if args.format == "json":
+        payload = json.dumps(results, indent=2, ensure_ascii=False)
+    else:
+        payload = "\n".join(report.render_text(r) for r in results)
+
+    if args.output:
+        with open(args.output, "w", encoding="utf-8") as handle:
+            handle.write(payload)
+        print("written: {}".format(args.output))
+    else:
+        print(payload)
+
+    return 1 if any("error" in item for item in results) else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -12,10 +12,8 @@ HEADER_FIELDS = (
     "From", "To", "Subject", "Date",
     "Reply-To", "Return-Path", "Authentication-Results",
     "List-Id", "List-Unsubscribe", "List-Post", "List-Subscribe", "List-Help",
-    "Precedence",
     "Resent-From", "Resent-Date",
     "ARC-Authentication-Results", "ARC-Seal",
-    "X-Gm-Original-From",
 )
 
 

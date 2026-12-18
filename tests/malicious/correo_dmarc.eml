@@ -1,0 +1,6 @@
+From: rrhh@empresa-real.com
+To: mario@empresa-real.com
+Subject: Documento pendiente
+Authentication-Results: mx.empresa-real.com; spf=fail; dkim=fail; dmarc=fail
+
+Revise el documento adjunto.

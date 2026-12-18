@@ -22,6 +22,8 @@ Features
 - SMTP header parsing: From, To, Subject, Received-SPF, DKIM-Signature, Reply-To, Return-Path
 - Domain mismatch detection between sender and attachment author
 - Risky extension detection: .exe .bat .cmd .com .scr .pif .msi .vbs .vbe .js .jse .wsf .hta .ps1 .psm1 .lnk .jar .reg .chm .iso
+- Double extension and right-to-left override detection in filenames
+- DMARC, Reply-To and Return-Path alignment checks
 - Risk score 0-100 with severity bands
 - Optional VirusTotal lookup by SHA-256; the file is never uploaded
 - Text and JSON reports, optional file output
@@ -85,14 +87,20 @@ Scoring
 | Signal | Points |
 | --- | --- |
 | Risky extension | +50 |
+| Double extension | +45 |
+| Right-to-left override in filename | +45 |
 | Domain mismatch | +40 |
 | SPF failure | +30 |
+| DMARC failure | +30 |
+| DKIM signature invalid | +25 |
+| Reply-To domain mismatch | +25 |
 | DKIM header absent | +20 |
 | Generic author | +20 |
 | Urgency language | +15 |
+| SPF softfail | +15 |
+| Return-Path domain mismatch | +10 |
 | VirusTotal detection | +10 per engine, capped at 50 |
 | No usable metadata | +5 |
-| SPF valid | 0 |
 
 Bands: 0 safe, 1-29 low, 30-69 suspicious, 70-100 dangerous.
 

@@ -27,7 +27,21 @@ def score_for(name, eml=None):
     ("prueba_maliciosa.pdf", "prueba_correo.eml", 90),
     ("prueba_urgencia.docx", "prueba_correo.eml", 85),
     ("informe.docx", "correo_limpio.eml", 0),
+    ("informe.docx", "correo_replyto.eml", 25),
+    ("informe.docx", "correo_dmarc.eml", 80),
 ])
 def test_score(name, eml, expected):
     score, _ = score_for(name, eml)
     assert score == expected
+
+
+def test_double_extension_scores():
+    score, reasons = scoring.calculate_risk_score({}, {}, "factura.pdf.exe")
+    assert score == 100
+    assert any("double extension" in reason for reason in reasons)
+
+
+def test_rtl_override_scores():
+    score, reasons = scoring.calculate_risk_score({}, {}, "factura\u202efdp.exe")
+    assert score == 100
+    assert any("right-to-left" in reason for reason in reasons)

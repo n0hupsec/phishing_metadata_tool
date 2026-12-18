@@ -9,7 +9,7 @@ EMAIL_RE = re.compile(r"[\w.\-+]+@([\w.\-]+)")
 
 HEADER_FIELDS = (
     "From", "To", "Subject", "Date",
-    "Received-SPF", "Reply-To", "Return-Path",
+    "Reply-To", "Return-Path", "Authentication-Results",
 )
 
 
@@ -24,9 +24,14 @@ def extract_email_headers(path):
 
     headers = {}
     for field in HEADER_FIELDS:
-        value = message.get(field)
-        if value:
-            headers[field] = str(value)
+        values = message.get_all(field) or []
+        if values:
+            headers[field] = "; ".join(str(v) for v in values)
+
+    spf_values = message.get_all("Received-SPF") or []
+    if spf_values:
+        headers["Received-SPF"] = "; ".join(str(v) for v in spf_values)
+
     headers["DKIM-Signature"] = "Present" if message.get("DKIM-Signature") else "Missing"
     return headers
 

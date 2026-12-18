@@ -22,6 +22,8 @@ Caracteristicas
 - Analisis de cabeceras SMTP: From, To, Subject, Received-SPF, DKIM-Signature, Reply-To, Return-Path
 - Deteccion de Domain Mismatch entre remitente y autor del adjunto
 - Deteccion de extensiones peligrosas: .exe .bat .cmd .com .scr .pif .msi .vbs .vbe .js .jse .wsf .hta .ps1 .psm1 .lnk .jar .reg .chm .iso
+- Deteccion de doble extension y override derecha-a-izquierda en el nombre
+- Comprobaciones de alineacion DMARC, Reply-To y Return-Path
 - Puntuacion de riesgo 0-100 con bandas de severidad
 - Consulta opcional a VirusTotal por SHA-256; el archivo nunca se sube
 - Informes en texto y JSON, con salida opcional a fichero
@@ -85,14 +87,20 @@ Puntuacion
 | Senal | Puntos |
 | --- | --- |
 | Extension peligrosa | +50 |
+| Doble extension | +45 |
+| Override derecha-a-izquierda en el nombre | +45 |
 | Domain mismatch | +40 |
 | SPF fallido | +30 |
+| DMARC fallido | +30 |
+| Firma DKIM invalida | +25 |
+| Reply-To distinto del remitente | +25 |
 | DKIM ausente | +20 |
 | Autor generico | +20 |
 | Lenguaje de urgencia | +15 |
+| SPF softfail | +15 |
+| Return-Path distinto del remitente | +10 |
 | Deteccion en VirusTotal | +10 por motor, tope 50 |
 | Sin metadatos utiles | +5 |
-| SPF valido | 0 |
 
 Bandas: 0 seguro, 1-29 bajo, 30-69 sospechoso, 70-100 peligroso.
 

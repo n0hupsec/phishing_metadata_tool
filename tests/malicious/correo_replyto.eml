@@ -1,0 +1,8 @@
+From: facturacion@empresa-real.com
+To: mario@empresa-real.com
+Subject: Factura pendiente
+Reply-To: cobros@externo-falso.com
+Received-SPF: pass
+DKIM-Signature: v=1; a=rsa-sha256; d=empresa-real.com; s=mail
+
+Adjunto la factura del mes.

@@ -59,4 +59,4 @@ docs/vba-example.md.
 Licencia
 --------
 
-MIT
+[MIT](LICENSE)

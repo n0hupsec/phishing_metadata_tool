@@ -58,4 +58,4 @@ A worked VBA example with the report it produces is in docs/vba-example.md.
 License
 -------
 
-MIT
+[MIT](LICENSE)

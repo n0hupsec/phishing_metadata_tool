@@ -236,10 +236,18 @@ def calculate_risk_score(metadata, headers, path, vt_result=None, extras=None):
     if pe_info.get("is_pe"):
         if pe_info.get("signed"):
             signers = pe_info.get("signers") or []
-            label = "signed: {}".format(signers[0]) if signers else "signed executable"
+            issuers = pe_info.get("issuers") or []
+            parts = []
+            if signers:
+                parts.append(signers[0])
+            if issuers:
+                parts.append("issuer: " + issuers[0])
+            label = "signed: " + " / ".join(parts) if parts else "signed executable"
+            if signers and issuers and signers[0] == issuers[0]:
+                label += " (self-signed)"
             add("pe_signed", label, 0)
         else:
-            add("pe_unsigned", "unsigned executable", WEIGHTS["pe_unsigned"])
+            add("pe_unsigned", "no embedded signature", WEIGHTS["pe_unsigned"])
         if pe_info.get("packed"):
             add("pe_packed", "packed executable: high entropy section", WEIGHTS["pe_packed"])
 

@@ -103,6 +103,8 @@ def render_text(result):
         lines.append(_field("signed", "yes" if pe_info.get("signed") else "no"))
         for signer in (pe_info.get("signers") or [])[:1]:
             lines.append(_field("signer", signer))
+        for issuer in (pe_info.get("issuers") or [])[:1]:
+            lines.append(_field("issuer", issuer))
         if pe_info.get("packed"):
             lines.append(_field("packed", "yes"))
 
@@ -111,6 +113,8 @@ def render_text(result):
     if matches:
         names = ", ".join(m.get("rule", "?") for m in matches[:3])
         lines.append(_field("yara", names))
+    elif yara_info.get("error"):
+        lines.append(_field("yara", "unavailable: " + yara_info["error"]))
 
     metadata = result.get("metadata") or {}
     for key in METADATA_FIELDS:

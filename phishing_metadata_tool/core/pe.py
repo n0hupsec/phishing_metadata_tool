@@ -22,6 +22,7 @@ def _empty():
         "is_pe": False,
         "signed": False,
         "signers": [],
+        "issuers": [],
         "packed": False,
         "sections": [],
         "error": None,
@@ -43,23 +44,32 @@ def entropy(data):
     return value
 
 
+def _common_name(name):
+    for attr in name:
+        if attr.oid._name == "commonName":
+            return str(attr.value)
+    return ""
+
+
 def _certificates(blob):
     if pkcs7 is None:
-        return []
+        return [], []
     for start in (0, 8):
         try:
             certs = pkcs7.load_der_pkcs7_certificates(blob[start:])
         except Exception:
             continue
-        names = []
+        subjects, issuers = [], []
         for cert in certs:
-            for attr in cert.subject:
-                if attr.oid._name == "commonName":
-                    names.append(str(attr.value))
-                    break
-        if names:
-            return names
-    return []
+            cn = _common_name(cert.subject)
+            if cn:
+                subjects.append(cn)
+            issuer = _common_name(cert.issuer)
+            if issuer:
+                issuers.append(issuer)
+        if subjects:
+            return subjects, issuers
+    return [], []
 
 
 def analyze(path):
@@ -90,7 +100,7 @@ def analyze(path):
                 handle.seek(security.VirtualAddress)
                 blob = handle.read(security.Size)
             result["signed"] = True
-            result["signers"] = _certificates(blob)
+            result["signers"], result["issuers"] = _certificates(blob)
         except Exception as exc:
             result["error"] = str(exc)
 

@@ -85,6 +85,26 @@
       "file": "test_dropper.cmd",
       "eml": null,
       "label": "malicious"
+    },
+    {
+      "file": "clean_word.docx",
+      "eml": "correo_limpio.eml",
+      "label": "clean"
+    },
+    {
+      "file": "informe_eu.docx",
+      "eml": "correo_subdominio.eml",
+      "label": "clean"
+    },
+    {
+      "file": "correo_interno.eml",
+      "eml": null,
+      "label": "clean"
+    },
+    {
+      "file": "correo_subdominio.eml",
+      "eml": null,
+      "label": "clean"
     }
   ]
 }

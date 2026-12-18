@@ -1,0 +1,7 @@
+From: notificaciones@empresa-real.com
+To: mario@eu.empresa-real.com
+Subject: Aviso
+Received-SPF: pass
+DKIM-Signature: v=1; a=rsa-sha256; d=empresa-real.com; s=mail
+
+Aviso automatico.

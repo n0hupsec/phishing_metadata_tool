@@ -23,6 +23,8 @@ El adjunto tambien se inspecciona por dentro: macros VBA (se reporta la macro, y
 
 Los scripts de texto (.bat, .cmd, .vbs, .js, .ps1, .hta, .wsf) se leen y se buscan comandos peligrosos, de modo que un script benigno no se juzga solo por su extension.
 
+Los autores que Word y Acrobat escriben por defecto se reportan como notas en lugar de hallazgos, la ausencia de DKIM es una nota cuando el dominio remitente pasa SPF, y la comparacion de dominios admite subdominios de la misma organizacion.
+
 Se pueden ejecutar reglas YARA opcionales contra cada archivo con ``--yara-rules``; hay dos reglas de ejemplo en ``rules/``.
 
 Un ejemplo completo de deteccion de VBA con el informe que produce esta en [docs/vba-example.md](docs/vba-example.md).

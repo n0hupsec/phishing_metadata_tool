@@ -21,9 +21,14 @@ METADATA_EXTENSIONS = frozenset({
     ".pptx", ".pptm", ".potm", ".doc", ".xls", ".ppt", ".pdf",
 })
 
-GENERIC_AUTHORS = (
+PROGRAMMATIC_AUTHORS = (
+    "python-docx",
+    "system",
+)
+
+NEUTRAL_AUTHORS = (
     "microsoft word", "microsoft office", "pdfcreator", "acrobat",
-    "system", "administrator", "unknown", "python-docx",
+    "administrator", "unknown",
 )
 
 URGENCY_WORDS = (
@@ -109,6 +114,17 @@ def _nested_findings(email_info):
     return findings
 
 
+def _domains_match(a, b):
+    """True when one domain is equal to or a subdomain of the other."""
+    if not a or not b:
+        return False
+    a = a.lower().rstrip(".")
+    b = b.lower().rstrip(".")
+    if a == b:
+        return True
+    return a.endswith("." + b) or b.endswith("." + a)
+
+
 def calculate_risk_score(metadata, headers, path, vt_result=None, extras=None):
     findings = []
 
@@ -121,14 +137,18 @@ def calculate_risk_score(metadata, headers, path, vt_result=None, extras=None):
     sender_domain = extract_domain(headers.get("From", ""))
 
     if headers:
-        if headers.get("DKIM-Signature") == "Missing":
-            add("dkim_missing", "DKIM header absent", WEIGHTS["dkim_missing"])
-        elif auth.get("dkim") == "fail":
-            add("dkim_invalid", "DKIM signature invalid", WEIGHTS["dkim_invalid"])
-
         spf_raw = (headers.get("Received-SPF") or "").lower()
         if not spf_raw:
             spf_raw = auth.get("spf", "")
+        spf_pass = "pass" in spf_raw
+
+        if headers.get("DKIM-Signature") == "Missing":
+            if spf_pass:
+                add("dkim_missing", "DKIM header absent (SPF valid)", 0)
+            else:
+                add("dkim_missing", "DKIM header absent", WEIGHTS["dkim_missing"])
+        elif auth.get("dkim") == "fail":
+            add("dkim_invalid", "DKIM signature invalid", WEIGHTS["dkim_invalid"])
         if "softfail" in spf_raw:
             add("spf_softfail", "SPF softfail", WEIGHTS["spf_softfail"])
         elif "fail" in spf_raw:
@@ -159,15 +179,17 @@ def calculate_risk_score(metadata, headers, path, vt_result=None, extras=None):
     comments = (metadata.get("comments") or "").lower()
 
     author_domain = extract_domain(author)
-    if author_domain and sender_domain and author_domain != sender_domain:
+    if author_domain and sender_domain and not _domains_match(author_domain, sender_domain):
         add(
             "domain_mismatch",
             "domain mismatch: {} vs {}".format(author_domain, sender_domain),
             WEIGHTS["domain_mismatch"],
         )
 
-    if author and any(tag in author for tag in GENERIC_AUTHORS):
-        add("generic_author", "generic author: {}".format(author), WEIGHTS["generic_author"])
+    if author and any(tag in author for tag in PROGRAMMATIC_AUTHORS):
+        add("generic_author", "programmatic author: {}".format(author), WEIGHTS["generic_author"])
+    elif author and any(tag in author for tag in NEUTRAL_AUTHORS):
+        add("generic_author", "default author: {}".format(author), 0)
 
     if any(word in comments for word in URGENCY_WORDS):
         add("urgency", "urgency language in metadata", WEIGHTS["urgency"])

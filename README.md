@@ -23,6 +23,8 @@ The attachment itself is inspected too: VBA macros (a macro is reported, and sus
 
 Text scripts (.bat, .cmd, .vbs, .js, .ps1, .hta, .wsf) are read and scanned for dangerous commands, so a benign script is not judged only by its extension.
 
+Default authors that Word and Acrobat write on their own are reported as notes rather than findings, a missing DKIM header is a note when the sender domain passes SPF, and domain comparison accepts subdomains of the same organisation.
+
 Optional YARA rules can be run against every analysed file with ``--yara-rules``; two example rules ship in ``rules/``.
 
 A worked VBA example with the report it produces is in [docs/vba-example.md](docs/vba-example.md).

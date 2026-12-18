@@ -78,7 +78,7 @@
     },
     {
       "file": "correo_limpio.eml",
-      "eml": null,
+      "eml": "correo_limpio.eml",
       "label": "clean"
     },
     {
@@ -98,12 +98,22 @@
     },
     {
       "file": "correo_interno.eml",
-      "eml": null,
+      "eml": "correo_interno.eml",
       "label": "clean"
     },
     {
       "file": "correo_subdominio.eml",
-      "eml": null,
+      "eml": "correo_subdominio.eml",
+      "label": "clean"
+    },
+    {
+      "file": "correo_lista.eml",
+      "eml": "correo_lista.eml",
+      "label": "clean"
+    },
+    {
+      "file": "correo_reenviado.eml",
+      "eml": "correo_reenviado.eml",
       "label": "clean"
     }
   ]

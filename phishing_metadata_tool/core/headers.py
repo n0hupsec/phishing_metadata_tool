@@ -10,6 +10,8 @@ EMAIL_RE = re.compile(r"[\w.\-+]+@([\w.\-]+)")
 HEADER_FIELDS = (
     "From", "To", "Subject", "Date",
     "Reply-To", "Return-Path", "Authentication-Results",
+    "List-Id", "List-Unsubscribe", "Precedence",
+    "Resent-From", "ARC-Authentication-Results", "X-Gm-Original-From",
 )
 
 

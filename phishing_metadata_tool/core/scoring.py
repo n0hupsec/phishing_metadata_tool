@@ -33,7 +33,7 @@ NEUTRAL_AUTHORS = (
 
 URGENCY_WORDS = (
     "urgent", "urgente", "actuar", "inmediato", "bloqueado",
-    "suspendido", "reclamacion", "verificar cuenta", "plazo",
+    "suspendido", "reclamacion", "verificar cuenta",
 )
 
 WEIGHTS = {
@@ -303,6 +303,27 @@ def calculate_risk_score(metadata, headers, path, vt_result=None, extras=None):
 
     if extension in METADATA_EXTENSIONS and not author and not comments:
         add("no_metadata", "no usable metadata", WEIGHTS["no_metadata"])
+
+    if headers:
+        list_mail = (
+            bool(headers.get("List-Id"))
+            or bool(headers.get("List-Unsubscribe"))
+            or (headers.get("Precedence") or "").lower() in ("list", "bulk")
+        )
+        forwarded = bool(
+            headers.get("Resent-From")
+            or headers.get("X-Gm-Original-From")
+            or headers.get("ARC-Authentication-Results")
+        )
+        if list_mail or forwarded:
+            for item in findings:
+                code = item["code"]
+                if list_mail and code in ("reply_to_mismatch", "return_path_mismatch"):
+                    item["label"] += " (mailing list)"
+                    item["points"] = 0
+                elif forwarded and code in ("spf_fail", "spf_softfail"):
+                    item["label"] += " (forwarded message)"
+                    item["points"] = 0
 
     score = max(0, min(100, sum(item["points"] for item in findings)))
     return score, findings

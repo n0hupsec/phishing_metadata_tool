@@ -1,0 +1,7 @@
+From: mario@empresa-real.com
+To: mario@empresa-real.com
+Subject: informe mensual
+Received-SPF: pass
+DKIM-Signature: v=1; a=rsa-sha256; d=empresa-real.com; s=mail
+
+Adjunto el informe del mes.

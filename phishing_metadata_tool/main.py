@@ -15,6 +15,8 @@ from .core import (
 from .core.extract import extract_metadata
 from .core.headers import extract_email_headers
 
+MAX_FILE_SIZE = 100 * 1024 * 1024
+
 
 def scan(paths, eml=None, api_key=None, password=None, yara_rules=None):
     headers = extract_email_headers(eml)
@@ -23,6 +25,12 @@ def scan(paths, eml=None, api_key=None, password=None, yara_rules=None):
     for path in paths:
         if not os.path.exists(path):
             results.append({"file": path, "error": "not found"})
+            continue
+        if os.path.getsize(path) > MAX_FILE_SIZE:
+            results.append({
+                "file": path,
+                "error": "exceeds {} byte limit".format(MAX_FILE_SIZE),
+            })
             continue
         try:
             metadata = extract_metadata(path)

@@ -1,6 +1,8 @@
 ﻿# -*- coding: utf-8 -*-
 """Office macro inspection tests."""
 
+import zipfile
+
 from phishing_metadata_tool.core import office
 
 
@@ -17,7 +19,11 @@ def test_scan_code_clean():
     assert office.scan_code(code) == []
 
 
-def test_analyze_with_mock(monkeypatch):
+def test_analyze_with_mock(monkeypatch, tmp_path):
+    sample = tmp_path / "fake.docm"
+    with zipfile.ZipFile(sample, "w") as z:
+        z.writestr("dummy.txt", "x")
+
     class FakeParser:
         def __init__(self, path):
             self.path = path
@@ -29,13 +35,17 @@ def test_analyze_with_mock(monkeypatch):
             pass
 
     monkeypatch.setattr(office, "VBA_Parser", FakeParser)
-    result = office.analyze("fake.docm")
+    result = office.analyze(str(sample))
     assert result["macro_present"] is True
     assert "autoopen" in result["suspicious"]
     assert "shell" in result["suspicious"]
 
 
-def test_analyze_without_macros(monkeypatch):
+def test_analyze_without_macros(monkeypatch, tmp_path):
+    sample = tmp_path / "fake.docm"
+    with zipfile.ZipFile(sample, "w") as z:
+        z.writestr("dummy.txt", "x")
+
     class FakeParser:
         def __init__(self, path):
             pass
@@ -45,7 +55,7 @@ def test_analyze_without_macros(monkeypatch):
             pass
 
     monkeypatch.setattr(office, "VBA_Parser", FakeParser)
-    result = office.analyze("fake.docm")
+    result = office.analyze(str(sample))
     assert result["macro_present"] is False
     assert result["suspicious"] == []
 

@@ -3,6 +3,7 @@
 
 import io
 import os
+import zipfile
 
 try:
     from oletools.olevba import VBA_Parser
@@ -49,6 +50,26 @@ def scan_code(code):
     return found
 
 
+OOXML_EXTENSIONS = (
+    ".docx", ".docm", ".dotm", ".xlsx", ".xlsm", ".xltm",
+    ".pptx", ".pptm", ".potm",
+)
+
+
+def _is_ooxml(path):
+    return os.path.splitext(path)[1].lower() in OOXML_EXTENSIONS
+
+
+def _zip_ok(path):
+    """Try to read the central directory; rejects truncated or bogus files."""
+    try:
+        with zipfile.ZipFile(path) as archive:
+            archive.namelist()
+        return True
+    except Exception:
+        return False
+
+
 def _is_encrypted(path):
     if msoffcrypto is not None:
         try:
@@ -82,6 +103,9 @@ def _decrypt(path, password):
 def _scan(result, path, data):
     if VBA_Parser is None:
         result["error"] = "oletools not installed"
+        return result
+    if data is None and _is_ooxml(path) and not _zip_ok(path):
+        result["error"] = "not a valid OOXML package"
         return result
     try:
         if data is None:

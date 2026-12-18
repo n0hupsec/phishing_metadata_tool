@@ -22,24 +22,20 @@ Lee dos fuentes y las compara:
 - El correo: From, Received-SPF, DKIM-Signature, Authentication-Results,
   Reply-To, Return-Path.
 
-La puntuación sale de los metadatos, las cabeceras SMTP (SPF, DKIM, DMARC) y la
-estructura del adjunto (macros, contenido activo de PDF, accesos directos,
-archivos comprimidos, mensajes anidados, ejecutables, scripts de texto).
-
 Notas técnicas
 ----------------
 
-- La puntuación es la suma de hallazgos ponderados, acotada a 0-100. Las señales
-  atenuantes (SPF válido, autor por defecto de Word, Reply-To de lista) se reportan
-  como notas de cero puntos, no como hallazgos.
-- Misma entrada, misma puntuación. Sin acceso a red salvo que se pase
-  `--api-key`, y entonces solo viaja el SHA-256.
-- Cada archivo se analiza en un proceso hijo con un límite de 30 segundos; un
-  cuelgue o un cierre del parser no puede tumbar el proceso principal.
-- Las cabeceras DKIM, ARC y Resent deben ser estructuralmente válidas
-  (etiquetas RFC 6376, ARC-Seal cv, fecha RFC 5322) antes de rebajar un hallazgo.
-- Los informes JSON llevan `schema_version`, SHA-256, tamaño, versión de la
-  herramienta y fecha local con desfase.
+- Lee las cabeceras del mensaje: SPF, DKIM, DMARC, Reply-To, Return-Path,
+  Authentication-Results, List-Id, Resent-*.
+- Un SPF válido, un autor por defecto de Word o un Reply-To de lista con prueba
+  consistente se reportan como notas de cero puntos, no como hallazgos.
+- Antes de que una cabecera rebaje un hallazgo tiene que ser estructuralmente
+  válida: DKIM con todas las etiquetas RFC 6376, ARC-Seal sin cv=fail,
+  Resent-Date interpretable como fecha RFC 5322.
+- Mira dentro del archivo: macros, contenido activo de PDF, .lnk reales (no por
+  extensión), .url, archivos comprimidos, ejecutables, scripts de texto.
+- Cada elemento del score aparece con su +N; el informe lleva SHA-256, tamaño,
+  versión de la herramienta y fecha local con desfase.
 
 Instalación
 -----------

@@ -22,24 +22,20 @@ Reads two sources and compares them:
 - The email: From, Received-SPF, DKIM-Signature, Authentication-Results,
   Reply-To, Return-Path.
 
-The score comes from metadata, SMTP headers (SPF, DKIM, DMARC) and the attachment
-structure (macros, active PDF content, shortcuts, archives, nested messages,
-executables, text scripts).
-
 Technical notes
 ---------------
 
-- The score is the sum of weighted findings, clamped to 0-100. Attenuating
-  signals (valid SPF, default Word author, mailing-list Reply-To) are notes worth
-  zero, not findings.
-- Same input, same score. No network access unless `--api-key` is passed, and
-  then only the SHA-256 leaves the host.
-- Each file is parsed in a child process with a 30-second budget; a parser crash
-  or hang cannot take the parent down.
-- DKIM, ARC and Resent headers must be structurally valid (RFC 6376 tags,
-  ARC-Seal cv, RFC 5322 date) before they can downgrade a finding.
-- JSON reports carry `schema_version`, SHA-256, size, tool version and a local
-  timestamp with offset.
+- Reads the message headers: SPF, DKIM, DMARC, Reply-To, Return-Path,
+  Authentication-Results, List-Id, Resent-*.
+- A valid SPF result, a default Word author or a mailing-list Reply-To with
+  consistent proof are reported as notes worth zero points, not as findings.
+- Before a header can downgrade a finding it must be structurally valid: DKIM
+  with all RFC 6376 tags, ARC-Seal without cv=fail, Resent-Date parsing as an
+  RFC 5322 date.
+- Inspects inside the file: macros, active PDF content, real .lnk files (not by
+  extension), .url, archives, executables, text scripts.
+- Every score item is listed with its +N value; the report carries SHA-256,
+  size, tool version and a local timestamp with offset.
 
 Installation
 ------------

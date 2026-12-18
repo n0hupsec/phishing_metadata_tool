@@ -13,7 +13,7 @@ from .indicators import (
 RISKY_EXTENSIONS = frozenset({
     ".exe", ".bat", ".cmd", ".com", ".scr", ".pif", ".msi",
     ".vbs", ".vbe", ".js", ".jse", ".wsf", ".hta",
-    ".ps1", ".psm1", ".lnk", ".jar", ".reg", ".chm", ".iso",
+    ".ps1", ".psm1", ".lnk", ".jar", ".reg", ".chm", ".iso", ".url",
 })
 
 METADATA_EXTENSIONS = frozenset({
@@ -37,6 +37,8 @@ WEIGHTS = {
     "rtl_override": 45,
     "macro_suspicious": 45,
     "pdf_launch": 45,
+    "lnk_suspicious": 45,
+    "url_suspicious": 45,
     "domain_mismatch": 40,
     "spf_fail": 30,
     "dmarc_fail": 30,
@@ -198,6 +200,24 @@ def calculate_risk_score(metadata, headers, path, vt_result=None, extras=None):
         add("pdf_launch", "PDF contains /Launch action", WEIGHTS["pdf_launch"])
     if pdf.get("has_embedded"):
         add("pdf_embedded", "PDF contains embedded file", WEIGHTS["pdf_embedded"])
+
+    lnk_info = extras.get("lnk") or {}
+    lnk_keywords = lnk_info.get("suspicious") or []
+    if lnk_keywords:
+        add(
+            "lnk_suspicious",
+            "LNK invokes: {}".format(", ".join(lnk_keywords[:3])),
+            WEIGHTS["lnk_suspicious"],
+        )
+
+    url_info = extras.get("url") or {}
+    url_keywords = url_info.get("suspicious") or []
+    if url_keywords:
+        add(
+            "url_suspicious",
+            "URL shortcut points to: {}".format(", ".join(url_keywords[:3])),
+            WEIGHTS["url_suspicious"],
+        )
 
     for code, label, points in _nested_findings(extras.get("email")):
         add(code, label, points)

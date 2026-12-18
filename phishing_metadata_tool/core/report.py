@@ -48,6 +48,10 @@ def build(path, headers, metadata, score, findings, vt_result=None, extras=None)
         analysis["office"] = extras["office"]
     if extras.get("pdf"):
         analysis["pdf"] = extras["pdf"]
+    if extras.get("lnk") and (extras["lnk"].get("valid") or extras["lnk"].get("error")):
+        analysis["lnk"] = extras["lnk"]
+    if extras.get("url") and (extras["url"].get("valid") or extras["url"].get("error")):
+        analysis["url"] = extras["url"]
     if analysis:
         document["analysis"] = analysis
     return document
@@ -72,6 +76,21 @@ def render_text(result):
         lines.append(_field("size", "{} bytes".format(result["size"])))
     if result.get("sha256"):
         lines.append(_field("sha256", result["sha256"]))
+
+    analysis = result.get("analysis") or {}
+    lnk = analysis.get("lnk") or {}
+    if lnk.get("target"):
+        lines.append(_field("target", lnk["target"]))
+    if lnk.get("arguments"):
+        lines.append(_field("arguments", lnk["arguments"]))
+    if lnk.get("working_dir"):
+        lines.append(_field("workdir", lnk["working_dir"]))
+    url_info = analysis.get("url") or {}
+    if url_info.get("url"):
+        lines.append(_field("url", url_info["url"]))
+    if url_info.get("icon"):
+        lines.append(_field("icon", url_info["icon"]))
+
     metadata = result.get("metadata") or {}
     for key in METADATA_FIELDS:
         value = metadata.get(key)

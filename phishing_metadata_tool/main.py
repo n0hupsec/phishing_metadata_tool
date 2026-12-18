@@ -6,7 +6,7 @@ import json
 import os
 import sys
 
-from .core import email_parse, office, pdf, report, scoring, virustotal
+from .core import email_parse, lnk, office, pdf, report, scoring, urlfile, virustotal
 from .core.extract import extract_metadata
 from .core.headers import extract_email_headers
 
@@ -25,6 +25,8 @@ def scan(paths, eml=None, api_key=None):
             extras = {
                 "office": office.analyze(path),
                 "pdf": pdf.analyze(path),
+                "lnk": lnk.analyze(path),
+                "url": urlfile.analyze(path),
                 "email": email_info,
             }
             score, findings = scoring.calculate_risk_score(

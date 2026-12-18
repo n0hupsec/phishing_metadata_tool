@@ -1,0 +1,23 @@
+From: rrhh@empresa-real.com
+To: mario@empresa-real.com
+Subject: Documento adjunto
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="===============0539389555062970488=="
+
+--===============0539389555062970488==
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: 7bit
+
+Adjunto informacion.
+
+--===============0539389555062970488==
+Content-Type: application/zip
+Content-Transfer-Encoding: base64
+Content-Disposition: attachment; filename="archivo.zip"
+MIME-Version: 1.0
+
+UEsDBBQAAAAAAGNkkl1glHzaEgAAABIAAAAPAAAAaW5mb3JtZS5wZGYuZXhlTVogZmFrZSBleGVj
+dXRhYmxlUEsBAhQAFAAAAAAAY2SSXWCUfNoSAAAAEgAAAA8AAAAAAAAAAAAAAIABAAAAAGluZm9y
+bWUucGRmLmV4ZVBLBQYAAAAAAQABAD0AAAA/AAAAAAA=
+
+--===============0539389555062970488==--

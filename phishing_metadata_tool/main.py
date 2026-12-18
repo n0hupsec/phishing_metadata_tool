@@ -6,13 +6,14 @@ import json
 import os
 import sys
 
-from .core import report, scoring, virustotal
+from .core import email_parse, office, pdf, report, scoring, virustotal
 from .core.extract import extract_metadata
 from .core.headers import extract_email_headers
 
 
 def scan(paths, eml=None, api_key=None):
     headers = extract_email_headers(eml)
+    email_info = email_parse.analyze(eml) if eml else {"attachments": [], "error": None}
     results = []
     for path in paths:
         if not os.path.exists(path):
@@ -21,8 +22,17 @@ def scan(paths, eml=None, api_key=None):
         try:
             metadata = extract_metadata(path)
             vt_result = virustotal.lookup(path, api_key)
-            score, findings = scoring.calculate_risk_score(metadata, headers, path, vt_result)
-            results.append(report.build(path, headers, metadata, score, findings, vt_result))
+            extras = {
+                "office": office.analyze(path),
+                "pdf": pdf.analyze(path),
+                "email": email_info,
+            }
+            score, findings = scoring.calculate_risk_score(
+                metadata, headers, path, vt_result, extras
+            )
+            results.append(report.build(
+                path, headers, metadata, score, findings, vt_result, extras
+            ))
         except Exception as exc:
             results.append({"file": path, "error": str(exc)})
     return results

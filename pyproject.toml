@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "phishing-metadata-tool"
-version = "2.3.0"
+version = "2.4.0"
 description = "Forensic analysis of email attachments through metadata and SMTP headers."
 readme = "README.md"
 requires-python = ">=3.10"
@@ -15,6 +15,7 @@ dependencies = [
     "python-docx",
     "pypdf",
     "requests",
+    "oletools>=0.60",
     "python-magic-bin>=0.4.14; sys_platform == 'win32'",
     "python-magic; sys_platform != 'win32'",
 ]
@@ -37,6 +38,11 @@ include = ["phishing_metadata_tool*"]
 [tool.pytest.ini_options]
 pythonpath = ["."]
 testpaths = ["tests"]
+filterwarnings = [
+    "ignore::DeprecationWarning:oletools.*",
+    "ignore::DeprecationWarning:oletools.olevba",
+]
+
 
 [tool.setuptools.package-data]
 phishing_metadata_tool = ["assets/*.ico", "assets/*.png"]

@@ -2,6 +2,8 @@
 """Attachment metadata extraction."""
 
 import os
+import zipfile
+import xml.etree.ElementTree as ET
 
 try:
     import magic
@@ -23,6 +25,11 @@ try:
 except ImportError:
     PdfReader = None
 
+OOXML_NS = {
+    "cp": "http://schemas.openxmlformats.org/package/2006/metadata/core-properties",
+    "dc": "http://purl.org/dc/elements/1.1/",
+}
+
 
 def get_mime_type(path):
     if magic is None:
@@ -34,19 +41,42 @@ def get_mime_type(path):
     return description.split(",")[0].strip()
 
 
-def extract_docx(path):
-    if Document is None:
-        return {"error": "python-docx not installed"}
+def _extract_ooxml_properties(path):
     try:
-        props = Document(path).core_properties
+        with zipfile.ZipFile(path) as archive:
+            raw = archive.read("docProps/core.xml")
     except Exception as exc:
         return {"error": str(exc)}
+    try:
+        root = ET.fromstring(raw)
+    except Exception as exc:
+        return {"error": str(exc)}
+
+    def get(tag):
+        element = root.find(tag, OOXML_NS)
+        return (element.text or "") if element is not None else ""
+
     return {
-        "author": props.author or "",
-        "comments": props.comments or "",
-        "modified_by": props.last_modified_by or "",
-        "title": props.title or "",
+        "author": get("dc:creator"),
+        "comments": get("dc:description"),
+        "modified_by": get("cp:lastModifiedBy"),
+        "title": get("dc:title"),
     }
+
+
+def extract_docx(path):
+    if Document is not None:
+        try:
+            props = Document(path).core_properties
+            return {
+                "author": props.author or "",
+                "comments": props.comments or "",
+                "modified_by": props.last_modified_by or "",
+                "title": props.title or "",
+            }
+        except Exception:
+            pass
+    return _extract_ooxml_properties(path)
 
 
 def extract_pdf(path):
@@ -85,7 +115,7 @@ def extract_ole(path):
 
 def extract_metadata(path):
     extension = os.path.splitext(path)[1].lower()
-    if extension == ".docx":
+    if extension in (".docx", ".docm", ".dotm", ".xlsx", ".xlsm", ".xltm", ".pptx", ".pptm", ".potm"):
         return extract_docx(path)
     if extension == ".pdf":
         return extract_pdf(path)

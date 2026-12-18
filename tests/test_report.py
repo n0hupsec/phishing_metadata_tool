@@ -20,7 +20,7 @@ def build_sample(name, eml=None):
 
 def test_report_fields():
     result = build_sample("prueba_maliciosa.docx", "prueba_correo.eml")
-    assert result["schema_version"] == 2
+    assert result["schema_version"] == 3
     assert result["file"] == "prueba_maliciosa.docx"
     assert len(result["sha256"]) == 64
     assert result["size"] > 0

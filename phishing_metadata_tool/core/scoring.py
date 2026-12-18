@@ -16,7 +16,10 @@ RISKY_EXTENSIONS = frozenset({
     ".ps1", ".psm1", ".lnk", ".jar", ".reg", ".chm", ".iso",
 })
 
-METADATA_EXTENSIONS = frozenset({".docx", ".pdf", ".doc", ".xls", ".ppt"})
+METADATA_EXTENSIONS = frozenset({
+    ".docx", ".docm", ".dotm", ".xlsx", ".xlsm", ".xltm",
+    ".pptx", ".pptm", ".potm", ".doc", ".xls", ".ppt", ".pdf",
+})
 
 GENERIC_AUTHORS = (
     "microsoft word", "microsoft office", "pdfcreator", "acrobat",
@@ -32,15 +35,23 @@ WEIGHTS = {
     "risky_extension": 50,
     "double_extension": 45,
     "rtl_override": 45,
+    "macro_suspicious": 45,
+    "pdf_launch": 45,
     "domain_mismatch": 40,
     "spf_fail": 30,
     "dmarc_fail": 30,
+    "pdf_javascript": 30,
     "dkim_invalid": 25,
     "reply_to_mismatch": 25,
+    "macro_present": 25,
+    "pdf_open_action": 25,
+    "nested_archive_executable": 25,
     "dkim_missing": 20,
     "generic_author": 20,
+    "pdf_embedded": 20,
     "urgency": 15,
     "spf_softfail": 15,
+    "nested_message": 15,
     "return_path_mismatch": 10,
     "vt_detection": 10,
     "no_metadata": 5,
@@ -61,12 +72,36 @@ def severity(score):
     return "safe"
 
 
-def calculate_risk_score(metadata, headers, path, vt_result=None):
+def _nested_findings(email_info):
+    findings = []
+    observed = set()
+    for entry in (email_info or {}).get("attachments") or []:
+        if entry.get("nested_message") and "message" not in observed:
+            observed.add("message")
+            findings.append((
+                "nested_message",
+                "nested message inside email",
+                WEIGHTS["nested_message"],
+            ))
+        for inner in entry.get("zip_entries") or []:
+            inner_ext = os.path.splitext(inner)[1].lower()
+            if inner_ext in RISKY_EXTENSIONS and inner_ext not in observed:
+                observed.add(inner_ext)
+                findings.append((
+                    "nested_archive_executable",
+                    "nested {} inside {}".format(inner_ext, entry.get("name", "archive")),
+                    WEIGHTS["nested_archive_executable"],
+                ))
+    return findings
+
+
+def calculate_risk_score(metadata, headers, path, vt_result=None, extras=None):
     findings = []
 
     def add(code, label, points):
         findings.append({"code": code, "label": label, "points": int(points)})
 
+    extras = extras or {}
     headers = headers or {}
     auth = parse_authentication_results(headers.get("Authentication-Results", ""))
     sender_domain = extract_domain(headers.get("From", ""))
@@ -141,6 +176,31 @@ def calculate_risk_score(metadata, headers, path, vt_result=None):
 
     if rtl_override(path):
         add("rtl_override", "right-to-left override in filename", WEIGHTS["rtl_override"])
+
+    office = extras.get("office") or {}
+    if office.get("macro_present"):
+        add("macro_present", "VBA macro present", WEIGHTS["macro_present"])
+    suspicious_macros = office.get("suspicious") or []
+    if suspicious_macros:
+        keywords = ", ".join(suspicious_macros[:3])
+        add(
+            "macro_suspicious",
+            "suspicious VBA: {}".format(keywords),
+            WEIGHTS["macro_suspicious"],
+        )
+
+    pdf = extras.get("pdf") or {}
+    if pdf.get("has_javascript"):
+        add("pdf_javascript", "PDF contains JavaScript", WEIGHTS["pdf_javascript"])
+    if pdf.get("has_open_action"):
+        add("pdf_open_action", "PDF has automatic action", WEIGHTS["pdf_open_action"])
+    if pdf.get("has_launch"):
+        add("pdf_launch", "PDF contains /Launch action", WEIGHTS["pdf_launch"])
+    if pdf.get("has_embedded"):
+        add("pdf_embedded", "PDF contains embedded file", WEIGHTS["pdf_embedded"])
+
+    for code, label, points in _nested_findings(extras.get("email")):
+        add(code, label, points)
 
     if vt_result:
         malicious = int(vt_result.get("malicious") or 0)

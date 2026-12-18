@@ -1,0 +1,28 @@
+From: rrhh@empresa-real.com
+To: mario@empresa-real.com
+Subject: FW: Documento
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="===============2393332647915804046=="
+
+--===============2393332647915804046==
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: 7bit
+
+Te reenvio esto.
+
+--===============2393332647915804046==
+Content-Type: message/rfc822
+Content-Transfer-Encoding: 8bit
+MIME-Version: 1.0
+Content-Disposition: attachment
+
+From: soporte@hackers.com
+To: mario@empresa-real.com
+Subject: Reenvio
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: 7bit
+MIME-Version: 1.0
+
+Reenviando un correo interno.
+
+--===============2393332647915804046==--

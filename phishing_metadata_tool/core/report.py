@@ -9,7 +9,7 @@ from .extract import get_mime_type
 from .hashing import file_sha256
 from .scoring import severity
 
-SCHEMA_VERSION = 2
+SCHEMA_VERSION = 3
 WIDTH = 70
 
 ACTION = {
@@ -23,8 +23,9 @@ METADATA_FIELDS = ("author", "modified_by", "creator", "producer", "title", "com
 HEADER_FIELDS = ("From", "Reply-To", "Return-Path", "To", "Subject")
 
 
-def build(path, headers, metadata, score, findings, vt_result=None):
-    return {
+def build(path, headers, metadata, score, findings, vt_result=None, extras=None):
+    extras = extras or {}
+    document = {
         "schema_version": SCHEMA_VERSION,
         "generated_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "tool_version": __version__,
@@ -39,6 +40,17 @@ def build(path, headers, metadata, score, findings, vt_result=None):
         "headers": dict(headers),
         "virustotal": vt_result,
     }
+    email_info = extras.get("email") or {}
+    if email_info.get("attachments"):
+        document["email_attachments"] = email_info["attachments"]
+    analysis = {}
+    if extras.get("office"):
+        analysis["office"] = extras["office"]
+    if extras.get("pdf"):
+        analysis["pdf"] = extras["pdf"]
+    if analysis:
+        document["analysis"] = analysis
+    return document
 
 
 def _field(label, value):
@@ -77,6 +89,22 @@ def render_text(result):
             lines.append(_field("spf", headers["Received-SPF"].lower()))
         if headers.get("DKIM-Signature"):
             lines.append(_field("dkim", headers["DKIM-Signature"].lower()))
+
+    attachments = result.get("email_attachments") or []
+    if attachments:
+        lines.append("")
+        lines.append("EMAIL ATTACHMENTS")
+        for entry in attachments:
+            size = entry.get("size", 0)
+            line = "  {} ({} bytes)".format(entry.get("name", "?"), size)
+            flags = []
+            if entry.get("nested_message"):
+                flags.append("nested message")
+            for inner in entry.get("zip_entries") or []:
+                flags.append("zip: {}".format(inner))
+            if flags:
+                line += "  -> " + "; ".join(flags[:5])
+            lines.append(line)
 
     vt = result.get("virustotal")
     if vt:

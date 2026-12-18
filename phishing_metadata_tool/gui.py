@@ -62,8 +62,8 @@ class PhishingScannerGUI:
     def __init__(self, root):
         self.root = root
         self.root.title("Phishing Metadata Tool")
-        self.root.geometry("960x720")
-        self.root.minsize(860, 620)
+        self.root.geometry("1000x800")
+        self.root.minsize(900, 660)
         self.root.configure(bg=BG)
         self.selected_files = []
         self.eml_path = ""
@@ -155,11 +155,11 @@ class PhishingScannerGUI:
         results_card = tk.Frame(outer, bg=CARD, highlightbackground=BORDER, highlightthickness=1)
         results_card.pack(fill=tk.BOTH, expand=True)
         results_card.columnconfigure(0, weight=1)
-        results_card.rowconfigure(0, weight=1)
+        results_card.rowconfigure(0, weight=0)
         results_card.rowconfigure(1, weight=1)
 
         columns = ("file", "score", "severity", "findings")
-        self.tree = ttk.Treeview(results_card, columns=columns, show="headings", height=6)
+        self.tree = ttk.Treeview(results_card, columns=columns, show="headings", height=2)
         self.tree.heading("file", text="File")
         self.tree.heading("score", text="Score")
         self.tree.heading("severity", text="Severity")
@@ -285,6 +285,7 @@ class PhishingScannerGUI:
             self.details.insert(tk.END, "Error: {}\n".format(result["error"]))
         else:
             self.details.insert(tk.END, report.render_text(result))
+        self.details.yview_moveto(0.0)
 
 
 def _launch():

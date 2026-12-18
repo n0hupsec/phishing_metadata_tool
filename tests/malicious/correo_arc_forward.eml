@@ -1,0 +1,9 @@
+From: jefe@empresa-real.com
+To: mario@empresa-real.com
+Subject: Fwd: propuesta
+ARC-Authentication-Results: i=1; mx.example.net; spf=pass smtp.mailfrom=empresa-real.com
+ARC-Seal: i=1; a=rsa-sha256; d=mx.example.net; s=arc-2026; cv=none; b=AAAA
+Received-SPF: fail
+DKIM-Signature: v=1; a=rsa-sha256; d=empresa-real.com; s=mail
+
+Te reenvio la propuesta.

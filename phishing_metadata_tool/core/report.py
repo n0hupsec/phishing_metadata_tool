@@ -179,10 +179,14 @@ def render_text(result):
             lines.append(_field("spf", headers["Received-SPF"].lower()))
         if headers.get("DKIM-Signature"):
             lines.append(_field("dkim", headers["DKIM-Signature"].lower()))
+        if headers.get("DKIM-Domain"):
+            lines.append(_field("dkim-d", headers["DKIM-Domain"]))
         if headers.get("List-Id"):
             lines.append(_field("list-id", headers["List-Id"]))
         if headers.get("Resent-From"):
             lines.append(_field("resent", headers["Resent-From"]))
+        if headers.get("Resent-Date"):
+            lines.append(_field("resent-date", headers["Resent-Date"]))
 
     attachments = result.get("email_attachments") or []
     if attachments:

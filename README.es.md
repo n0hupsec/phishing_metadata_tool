@@ -23,7 +23,7 @@ El adjunto tambien se inspecciona por dentro: macros VBA (se reporta la macro, y
 
 Los scripts de texto (.bat, .cmd, .vbs, .js, .ps1, .hta, .wsf) se leen y se buscan comandos peligrosos, de modo que un script benigno no se juzga solo por su extension.
 
-Los autores que Word y Acrobat escriben por defecto se reportan como notas en lugar de hallazgos, la ausencia de DKIM es una nota cuando el dominio remitente pasa SPF, y la comparacion de dominios admite subdominios de la misma organizacion. Los desajustes de Reply-To y Return-Path son notas en correo de lista de correo, y los fallos de SPF son notas en correo reenviado.
+Los autores que Word y Acrobat escriben por defecto se reportan como notas en lugar de hallazgos, la ausencia de DKIM es una nota cuando el dominio remitente pasa SPF, y la comparacion de dominios admite subdominios de la misma organizacion. Los desajustes de Reply-To y Return-Path son notas en correo de lista solo cuando List-Id apunta a un dominio relacionado y hay una cabecera de lista companera. Los fallos de SPF son notas en correo reenviado cuando Resent-Date acompania a Resent-From o cuando la cadena ARC (ARC-Authentication-Results y ARC-Seal) esta intacta. Una cabecera Precedence o List-Id suelta no suprime un hallazgo.
 
 Se pueden ejecutar reglas YARA opcionales contra cada archivo con ``--yara-rules``; hay dos reglas de ejemplo en ``rules/``.
 

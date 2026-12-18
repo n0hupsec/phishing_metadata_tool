@@ -2,6 +2,7 @@
 """Risk scoring."""
 
 import os
+import re
 
 from .headers import extract_domain
 from .indicators import (
@@ -123,6 +124,30 @@ def _domains_match(a, b):
     if a == b:
         return True
     return a.endswith("." + b) or b.endswith("." + a)
+
+
+
+LIST_ID_RE = re.compile(r"<([^<>]+)>")
+LIST_COMPANIONS = ("List-Unsubscribe", "List-Post", "List-Subscribe", "List-Help")
+
+
+def _list_mail_proof(headers, sender_domain, return_domain):
+    """List-Id with a related domain and a companion list header."""
+    match = LIST_ID_RE.search(headers.get("List-Id") or "")
+    if not match:
+        return False
+    list_value = match.group(1).strip().lower()
+    candidates = [sender_domain, return_domain, (headers.get("DKIM-Domain") or "").lower()]
+    if not any(_domains_match(list_value, d) for d in candidates if d):
+        return False
+    return any(headers.get(f) for f in LIST_COMPANIONS)
+
+
+def _forwarded_proof(headers):
+    """Resent-From with Resent-Date, or an ARC chain sealed and reported."""
+    if headers.get("Resent-From") and headers.get("Resent-Date"):
+        return True
+    return bool(headers.get("ARC-Authentication-Results")) and bool(headers.get("ARC-Seal"))
 
 
 def calculate_risk_score(metadata, headers, path, vt_result=None, extras=None):
@@ -305,16 +330,8 @@ def calculate_risk_score(metadata, headers, path, vt_result=None, extras=None):
         add("no_metadata", "no usable metadata", WEIGHTS["no_metadata"])
 
     if headers:
-        list_mail = (
-            bool(headers.get("List-Id"))
-            or bool(headers.get("List-Unsubscribe"))
-            or (headers.get("Precedence") or "").lower() in ("list", "bulk")
-        )
-        forwarded = bool(
-            headers.get("Resent-From")
-            or headers.get("X-Gm-Original-From")
-            or headers.get("ARC-Authentication-Results")
-        )
+        list_mail = _list_mail_proof(headers, sender_domain, return_domain)
+        forwarded = _forwarded_proof(headers)
         if list_mail or forwarded:
             for item in findings:
                 code = item["code"]

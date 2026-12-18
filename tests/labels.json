@@ -115,6 +115,31 @@
       "file": "correo_reenviado.eml",
       "eml": "correo_reenviado.eml",
       "label": "clean"
+    },
+    {
+      "file": "correo_falso_lista.eml",
+      "eml": "correo_falso_lista.eml",
+      "label": "malicious"
+    },
+    {
+      "file": "correo_lista_ajena.eml",
+      "eml": "correo_lista_ajena.eml",
+      "label": "malicious"
+    },
+    {
+      "file": "correo_precedence_solo.eml",
+      "eml": "correo_precedence_solo.eml",
+      "label": "malicious"
+    },
+    {
+      "file": "correo_forward_sin_resent_date.eml",
+      "eml": "correo_forward_sin_resent_date.eml",
+      "label": "malicious"
+    },
+    {
+      "file": "correo_arc_forward.eml",
+      "eml": "correo_arc_forward.eml",
+      "label": "clean"
     }
   ]
 }

@@ -1,0 +1,11 @@
+From: noticias@empresa-real.com
+To: mario@empresa-real.com
+Subject: Boletin mensual
+Reply-To: noticias@lists-publisher.example.net
+Return-Path: bounce-123@esp.example.net
+List-Id: Noticias <noticias.lists.empresa-real.com>
+Precedence: list
+Received-SPF: pass
+DKIM-Signature: v=1; a=rsa-sha256; d=esp.example.net; s=mail
+
+Contenido.

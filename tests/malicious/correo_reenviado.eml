@@ -2,6 +2,7 @@ From: jefe@empresa-real.com
 To: mario@empresa-real.com
 Subject: Fwd: propuesta
 Resent-From: mario@empresa-real.com
+Resent-Date: Thu, 18 Dec 2026 09:00:00 +0100
 Received-SPF: fail
 DKIM-Signature: v=1; a=rsa-sha256; d=empresa-real.com; s=mail
 

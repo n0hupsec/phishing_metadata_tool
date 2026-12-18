@@ -169,10 +169,10 @@ class PhishingScannerGUI:
         self.tree.column("severity", width=110, anchor="center")
         self.tree.column("findings", width=420, anchor="w", stretch=True)
         self.tree.grid(row=0, column=0, sticky="nsew", padx=(10, 0), pady=(10, 4))
-        tree_scroll = ttk.Scrollbar(results_card, orient="vertical", command=self.tree.yview)
-        self.tree.configure(yscrollcommand=tree_scroll.set)
-        tree_scroll.grid(row=0, column=1, sticky="ns", pady=(10, 4), padx=(0, 6))
-
+        self.tree_scroll = ttk.Scrollbar(results_card, orient="vertical", command=self.tree.yview)
+        self.tree_scroll.grid(row=0, column=1, sticky="ns", pady=(10, 4), padx=(0, 6))
+        self.tree_scroll.grid_remove()
+        self.tree.configure(yscrollcommand=self.tree_scroll.set)
         self.tree.tag_configure("dangerous", foreground=DANGER)
         self.tree.tag_configure("suspicious", foreground=WARN)
         self.tree.tag_configure("low", foreground=INFO)
@@ -244,6 +244,14 @@ class PhishingScannerGUI:
         except tk.TclError:
             pass
 
+    def _update_scrollbar(self):
+        rows = len(self.tree.get_children())
+        visible = int(self.tree.cget("height"))
+        if rows > visible:
+            self.tree_scroll.grid()
+        else:
+            self.tree_scroll.grid_remove()
+
     def _finish(self, results):
         self.analyze_button.state(["!disabled"])
         if not results:
@@ -276,6 +284,7 @@ class PhishingScannerGUI:
             self.tree.selection_set(children[0])
             self.tree.focus(children[0])
             self._on_select()
+        self._update_scrollbar()
 
     def _on_select(self, event=None):
         selection = self.tree.selection()

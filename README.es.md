@@ -17,7 +17,9 @@ Lee dos fuentes y las compara:
 
 Las combinaciones sospechosas suben la puntuacion: el dominio del remitente no coincide con el autor del adjunto, DKIM ausente o invalido, SPF fallido, DMARC fallido, Reply-To o Return-Path desalineados con el remitente, extension ejecutable, doble extension, override derecha-a-izquierda en el nombre, lenguaje de urgencia escondido en los metadatos.
 
-El adjunto tambien se inspecciona por dentro: macros VBA (se reporta la macro, y las llamadas sospechosas dentro de ella suben la puntuacion), contenido activo de PDF (JavaScript, OpenAction, Launch, ficheros embebidos) y adjuntos anidados (un zip dentro del correo que lleva un ejecutable, o un correo entero pegado dentro de otro correo).
+El adjunto tambien se inspecciona por dentro: macros VBA (se reporta la macro, y las llamadas sospechosas dentro de ella suben la puntuacion), contenido activo de PDF (JavaScript, OpenAction, Launch, ficheros embebidos), accesos directos de Windows (`.lnk` interpretado con el formato MS-SHLLINK para exponer el destino y los argumentos reales, `.url` comprobado por esquemas `file:`, `javascript:` y `data:`) y adjuntos anidados (un zip dentro del correo que lleva un ejecutable, o un correo entero pegado dentro de otro correo).
+
+Un ejemplo completo de deteccion de VBA con el informe que produce esta en [docs/vba-example.md](docs/vba-example.md).
 
 Si se proporciona una clave de API de VirusTotal, el archivo se consulta por SHA-256 y no se sube nada.
 

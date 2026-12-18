@@ -37,6 +37,10 @@ Linea de comandos:
 
     phishing-tool --files a.docx b.pdf c.bat --eml mensaje.eml --format json --output informe.json
 
+Documentos de Office con contrasena y reglas YARA opcionales:
+
+    phishing-tool --files locked.docm --password SECRET --yara-rules rules
+
 Interfaz grafica:
 
     py -m phishing_metadata_tool.gui

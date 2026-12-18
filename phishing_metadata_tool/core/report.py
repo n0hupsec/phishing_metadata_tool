@@ -52,6 +52,11 @@ def build(path, headers, metadata, score, findings, vt_result=None, extras=None)
         analysis["lnk"] = extras["lnk"]
     if extras.get("url") and (extras["url"].get("valid") or extras["url"].get("error")):
         analysis["url"] = extras["url"]
+    if extras.get("pe") and extras["pe"].get("is_pe"):
+        analysis["pe"] = extras["pe"]
+    yara_info = extras.get("yara") or {}
+    if yara_info.get("matched") or yara_info.get("error"):
+        analysis["yara"] = yara_info
     if analysis:
         document["analysis"] = analysis
     return document
@@ -92,6 +97,20 @@ def render_text(result):
         lines.append(_field("url", url_info["url"]))
     if url_info.get("icon"):
         lines.append(_field("icon", url_info["icon"]))
+
+    pe_info = analysis.get("pe") or {}
+    if pe_info.get("is_pe"):
+        lines.append(_field("signed", "yes" if pe_info.get("signed") else "no"))
+        for signer in (pe_info.get("signers") or [])[:1]:
+            lines.append(_field("signer", signer))
+        if pe_info.get("packed"):
+            lines.append(_field("packed", "yes"))
+
+    yara_info = analysis.get("yara") or {}
+    matches = yara_info.get("matched") or []
+    if matches:
+        names = ", ".join(m.get("rule", "?") for m in matches[:3])
+        lines.append(_field("yara", names))
 
     metadata = result.get("metadata") or {}
     for key in METADATA_FIELDS:

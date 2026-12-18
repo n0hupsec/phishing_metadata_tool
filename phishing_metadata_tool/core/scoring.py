@@ -39,6 +39,7 @@ WEIGHTS = {
     "pdf_launch": 45,
     "lnk_suspicious": 45,
     "url_suspicious": 45,
+    "yara_match": 45,
     "domain_mismatch": 40,
     "spf_fail": 30,
     "dmarc_fail": 30,
@@ -48,11 +49,13 @@ WEIGHTS = {
     "macro_present": 25,
     "pdf_open_action": 25,
     "nested_archive_executable": 25,
-    "encrypted_office": 20,
-    "encrypted_zip": 20,
+    "pe_unsigned": 25,
     "dkim_missing": 20,
     "generic_author": 20,
     "pdf_embedded": 20,
+    "encrypted_office": 20,
+    "encrypted_zip": 20,
+    "pe_packed": 20,
     "urgency": 15,
     "spf_softfail": 15,
     "nested_message": 15,
@@ -188,21 +191,16 @@ def calculate_risk_score(metadata, headers, path, vt_result=None, extras=None):
     if rtl_override(path):
         add("rtl_override", "right-to-left override in filename", WEIGHTS["rtl_override"])
 
-    office = extras.get("office") or {}
-    if office.get("encrypted"):
-        add(
-            "encrypted_office",
-            "encrypted Office document",
-            WEIGHTS["encrypted_office"],
-        )
-    elif office.get("macro_present"):
+    office_info = extras.get("office") or {}
+    if office_info.get("encrypted"):
+        add("encrypted_office", "encrypted Office document", WEIGHTS["encrypted_office"])
+    if office_info.get("macro_present"):
         add("macro_present", "VBA macro present", WEIGHTS["macro_present"])
-        suspicious_macros = office.get("suspicious") or []
+        suspicious_macros = office_info.get("suspicious") or []
         if suspicious_macros:
-            keywords = ", ".join(suspicious_macros[:3])
             add(
                 "macro_suspicious",
-                "suspicious VBA: {}".format(keywords),
+                "suspicious VBA: {}".format(", ".join(suspicious_macros[:3])),
                 WEIGHTS["macro_suspicious"],
             )
 
@@ -233,6 +231,22 @@ def calculate_risk_score(metadata, headers, path, vt_result=None, extras=None):
             "URL shortcut points to: {}".format(", ".join(url_keywords[:3])),
             WEIGHTS["url_suspicious"],
         )
+
+    pe_info = extras.get("pe") or {}
+    if pe_info.get("is_pe"):
+        if pe_info.get("signed"):
+            signers = pe_info.get("signers") or []
+            label = "signed: {}".format(signers[0]) if signers else "signed executable"
+            add("pe_signed", label, 0)
+        else:
+            add("pe_unsigned", "unsigned executable", WEIGHTS["pe_unsigned"])
+        if pe_info.get("packed"):
+            add("pe_packed", "packed executable: high entropy section", WEIGHTS["pe_packed"])
+
+    yara_matches = (extras.get("yara") or {}).get("matched") or []
+    if yara_matches:
+        names = ", ".join(match.get("rule", "?") for match in yara_matches[:3])
+        add("yara_match", "YARA rule matched: {}".format(names), WEIGHTS["yara_match"])
 
     for code, label, points in _nested_findings(extras.get("email")):
         add(code, label, points)

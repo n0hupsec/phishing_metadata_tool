@@ -6,12 +6,15 @@ import json
 import os
 import sys
 
-from .core import email_parse, lnk, office, pdf, report, scoring, urlfile, virustotal
+from .core import (
+    email_parse, lnk, office, pdf, pe, report, scoring, urlfile,
+    virustotal, yara,
+)
 from .core.extract import extract_metadata
 from .core.headers import extract_email_headers
 
 
-def scan(paths, eml=None, api_key=None):
+def scan(paths, eml=None, api_key=None, password=None, yara_rules=None):
     headers = extract_email_headers(eml)
     email_info = email_parse.analyze(eml) if eml else {"attachments": [], "error": None}
     results = []
@@ -23,10 +26,12 @@ def scan(paths, eml=None, api_key=None):
             metadata = extract_metadata(path)
             vt_result = virustotal.lookup(path, api_key)
             extras = {
-                "office": office.analyze(path),
+                "office": office.analyze(path, password=password),
                 "pdf": pdf.analyze(path),
                 "lnk": lnk.analyze(path),
                 "url": urlfile.analyze(path),
+                "pe": pe.analyze(path),
+                "yara": yara.analyze(path, yara_rules),
                 "email": email_info,
             }
             score, findings = scoring.calculate_risk_score(
@@ -52,11 +57,21 @@ def main(argv=None):
         default=os.environ.get("VT_API_KEY"),
         help="VirusTotal API key, hash-only lookup",
     )
+    parser.add_argument(
+        "--password", help="password for encrypted Office documents",
+    )
+    parser.add_argument(
+        "--yara-rules", "--yara_rules", dest="yara_rules",
+        help="directory with .yar rules (requires yara-python)",
+    )
     parser.add_argument("--format", choices=("text", "json"), default="text")
     parser.add_argument("--output", "-o", help="write the report to a file")
     args = parser.parse_args(argv)
 
-    results = scan(args.files, args.eml, args.api_key)
+    results = scan(
+        args.files, args.eml, args.api_key,
+        password=args.password, yara_rules=args.yara_rules,
+    )
 
     if args.format == "json":
         payload = json.dumps(results, indent=2, ensure_ascii=False)

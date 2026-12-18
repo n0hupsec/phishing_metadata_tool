@@ -1,6 +1,7 @@
 ﻿# -*- coding: utf-8 -*-
 """Office VBA macro inspection."""
 
+import io
 import os
 
 try:
@@ -31,6 +32,7 @@ def _empty():
         "macro_present": False,
         "suspicious": [],
         "encrypted": False,
+        "decrypted": False,
         "error": None,
     }
 
@@ -48,7 +50,6 @@ def scan_code(code):
 
 
 def _is_encrypted(path):
-    """Return True for password-protected Office documents."""
     if msoffcrypto is not None:
         try:
             with open(path, "rb") as handle:
@@ -64,33 +65,39 @@ def _is_encrypted(path):
     return b"EncryptedPackage" in snapshot or b"EncryptionInfo" in snapshot
 
 
-def analyze(path):
-    """Return macro information for an Office file."""
-    result = _empty()
-    extension = os.path.splitext(path)[1].lower()
-    if extension not in MACRO_EXTENSIONS:
-        return result
+def _decrypt(path, password):
+    if msoffcrypto is None:
+        return None
+    try:
+        with open(path, "rb") as handle:
+            office = msoffcrypto.OfficeFile(handle)
+            office.load_key(password=password)
+            buffer = io.BytesIO()
+            office.decrypt(buffer)
+        return buffer.getvalue()
+    except Exception:
+        return None
 
-    if _is_encrypted(path):
-        result["encrypted"] = True
-        return result
 
+def _scan(result, path, data):
     if VBA_Parser is None:
         result["error"] = "oletools not installed"
         return result
     try:
-        parser = VBA_Parser(path)
+        if data is None:
+            parser = VBA_Parser(path)
+        else:
+            parser = VBA_Parser(path, data=data)
     except Exception as exc:
         result["error"] = str(exc)
         return result
     try:
-        if not parser.detect_vba_macros():
-            return result
-        result["macro_present"] = True
-        for _name, _stream, _vba, code in parser.extract_macros():
-            for needle in scan_code(code):
-                if needle not in result["suspicious"]:
-                    result["suspicious"].append(needle)
+        if parser.detect_vba_macros():
+            result["macro_present"] = True
+            for _name, _stream, _vba, code in parser.extract_macros():
+                for needle in scan_code(code):
+                    if needle not in result["suspicious"]:
+                        result["suspicious"].append(needle)
     except Exception as exc:
         result["error"] = str(exc)
     finally:
@@ -99,3 +106,27 @@ def analyze(path):
         except Exception:
             pass
     return result
+
+
+def analyze(path, password=None):
+    """Return macro information for an Office file.
+
+    If the document is encrypted and a password is given, the content is
+    decrypted in memory and inspected for macros.
+    """
+    result = _empty()
+    if os.path.splitext(path)[1].lower() not in MACRO_EXTENSIONS:
+        return result
+
+    if _is_encrypted(path):
+        result["encrypted"] = True
+        if not password:
+            return result
+        data = _decrypt(path, password)
+        if data is None:
+            result["error"] = "unable to decrypt"
+            return result
+        result["decrypted"] = True
+        return _scan(result, path, data)
+
+    return _scan(result, path, None)

@@ -28,9 +28,10 @@ def get_mime_type(path):
     if magic is None:
         return "unknown"
     try:
-        return str(magic.from_file(path))
+        description = str(magic.from_file(path))
     except Exception:
         return "unknown"
+    return description.split(",")[0].strip()
 
 
 def extract_docx(path):

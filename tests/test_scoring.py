@@ -19,9 +19,9 @@ def score_for(name, eml=None):
 
 
 @pytest.mark.parametrize("name,eml,expected", [
-    ("test_malicious.bat", None, 55),
-    ("test_malicious.vbs", None, 55),
-    ("test_malicious.js", None, 55),
+    ("test_malicious.bat", None, 50),
+    ("test_malicious.vbs", None, 50),
+    ("test_malicious.js", None, 50),
     ("phishing_test.docx", "prueba_correo.eml", 100),
     ("prueba_maliciosa.docx", "prueba_correo.eml", 90),
     ("prueba_maliciosa.pdf", "prueba_correo.eml", 90),
@@ -36,12 +36,18 @@ def test_score(name, eml, expected):
 
 
 def test_double_extension_scores():
-    score, reasons = scoring.calculate_risk_score({}, {}, "factura.pdf.exe")
-    assert score == 100
-    assert any("double extension" in reason for reason in reasons)
+    score, findings = scoring.calculate_risk_score({}, {}, "factura.pdf.exe")
+    assert score == 95
+    assert any("double extension" in item["label"] for item in findings)
 
 
 def test_rtl_override_scores():
-    score, reasons = scoring.calculate_risk_score({}, {}, "factura\u202efdp.exe")
-    assert score == 100
-    assert any("right-to-left" in reason for reason in reasons)
+    score, findings = scoring.calculate_risk_score({}, {}, "factura\u202efdp.exe")
+    assert score == 95
+    assert any("right-to-left" in item["label"] for item in findings)
+
+
+def test_no_metadata_only_for_document_formats():
+    score, findings = scoring.calculate_risk_score({}, {}, "test.bat")
+    assert score == 50
+    assert all(item["code"] != "no_metadata" for item in findings)

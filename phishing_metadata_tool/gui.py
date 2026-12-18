@@ -258,7 +258,11 @@ class PhishingScannerGUI:
                     result.get("error", ""),
                 ), tags=("error",))
             else:
-                reasons = "; ".join(result.get("reasons") or [])
+                reasons = "; ".join(
+                    entry.get("label", "")
+                    for entry in (result.get("findings") or [])
+                    if entry.get("points", 0) > 0
+                )
                 item = self.tree.insert("", tk.END, values=(
                     result.get("file", ""),
                     "{}/100".format(result.get("score", 0)),

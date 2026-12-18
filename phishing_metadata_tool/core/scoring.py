@@ -16,6 +16,8 @@ RISKY_EXTENSIONS = frozenset({
     ".ps1", ".psm1", ".lnk", ".jar", ".reg", ".chm", ".iso",
 })
 
+METADATA_EXTENSIONS = frozenset({".docx", ".pdf", ".doc", ".xls", ".ppt"})
+
 GENERIC_AUTHORS = (
     "microsoft word", "microsoft office", "pdfcreator", "acrobat",
     "system", "administrator", "unknown", "python-docx",
@@ -60,85 +62,97 @@ def severity(score):
 
 
 def calculate_risk_score(metadata, headers, path, vt_result=None):
-    score = 0
-    reasons = []
+    findings = []
+
+    def add(code, label, points):
+        findings.append({"code": code, "label": label, "points": int(points)})
+
     headers = headers or {}
     auth = parse_authentication_results(headers.get("Authentication-Results", ""))
-
     sender_domain = extract_domain(headers.get("From", ""))
 
     if headers:
         if headers.get("DKIM-Signature") == "Missing":
-            score += WEIGHTS["dkim_missing"]
-            reasons.append("DKIM header absent")
+            add("dkim_missing", "DKIM header absent", WEIGHTS["dkim_missing"])
         elif auth.get("dkim") == "fail":
-            score += WEIGHTS["dkim_invalid"]
-            reasons.append("DKIM signature invalid")
+            add("dkim_invalid", "DKIM signature invalid", WEIGHTS["dkim_invalid"])
 
         spf_raw = (headers.get("Received-SPF") or "").lower()
         if not spf_raw:
             spf_raw = auth.get("spf", "")
         if "softfail" in spf_raw:
-            score += WEIGHTS["spf_softfail"]
-            reasons.append("SPF softfail")
+            add("spf_softfail", "SPF softfail", WEIGHTS["spf_softfail"])
         elif "fail" in spf_raw:
-            score += WEIGHTS["spf_fail"]
-            reasons.append("SPF failed")
+            add("spf_fail", "SPF failed", WEIGHTS["spf_fail"])
         elif "pass" in spf_raw:
-            reasons.append("SPF valid")
+            add("spf_valid", "SPF valid", 0)
 
         if auth.get("dmarc") == "fail":
-            score += WEIGHTS["dmarc_fail"]
-            reasons.append("DMARC failed")
+            add("dmarc_fail", "DMARC failed", WEIGHTS["dmarc_fail"])
 
         reply_domain = extract_domain(headers.get("Reply-To", ""))
         if sender_domain and reply_domain and reply_domain != sender_domain:
-            score += WEIGHTS["reply_to_mismatch"]
-            reasons.append("Reply-To mismatch: {} vs {}".format(reply_domain, sender_domain))
+            add(
+                "reply_to_mismatch",
+                "Reply-To mismatch: {} vs {}".format(reply_domain, sender_domain),
+                WEIGHTS["reply_to_mismatch"],
+            )
 
         return_domain = extract_domain(headers.get("Return-Path", ""))
         if sender_domain and return_domain and return_domain != sender_domain:
-            score += WEIGHTS["return_path_mismatch"]
-            reasons.append("Return-Path mismatch: {} vs {}".format(return_domain, sender_domain))
+            add(
+                "return_path_mismatch",
+                "Return-Path mismatch: {} vs {}".format(return_domain, sender_domain),
+                WEIGHTS["return_path_mismatch"],
+            )
 
     author = (metadata.get("author") or "").lower()
     comments = (metadata.get("comments") or "").lower()
 
     author_domain = extract_domain(author)
     if author_domain and sender_domain and author_domain != sender_domain:
-        score += WEIGHTS["domain_mismatch"]
-        reasons.append("domain mismatch: {} vs {}".format(author_domain, sender_domain))
+        add(
+            "domain_mismatch",
+            "domain mismatch: {} vs {}".format(author_domain, sender_domain),
+            WEIGHTS["domain_mismatch"],
+        )
 
     if author and any(tag in author for tag in GENERIC_AUTHORS):
-        score += WEIGHTS["generic_author"]
-        reasons.append("generic author: {}".format(author))
+        add("generic_author", "generic author: {}".format(author), WEIGHTS["generic_author"])
 
     if any(word in comments for word in URGENCY_WORDS):
-        score += WEIGHTS["urgency"]
-        reasons.append("urgency language in metadata")
+        add("urgency", "urgency language in metadata", WEIGHTS["urgency"])
 
     extension = os.path.splitext(path)[1].lower()
     if extension in RISKY_EXTENSIONS:
-        score += WEIGHTS["risky_extension"]
-        reasons.append("risky extension: {}".format(extension))
+        add(
+            "risky_extension",
+            "risky extension: {}".format(extension),
+            WEIGHTS["risky_extension"],
+        )
 
     hidden = double_extension(path)
     if hidden:
-        score += WEIGHTS["double_extension"]
-        reasons.append("double extension: {} plus executable".format(hidden))
+        add(
+            "double_extension",
+            "double extension: {} plus executable".format(hidden),
+            WEIGHTS["double_extension"],
+        )
 
     if rtl_override(path):
-        score += WEIGHTS["rtl_override"]
-        reasons.append("right-to-left override in filename")
+        add("rtl_override", "right-to-left override in filename", WEIGHTS["rtl_override"])
 
     if vt_result:
         malicious = int(vt_result.get("malicious") or 0)
         if malicious:
-            score += min(50, malicious * WEIGHTS["vt_detection"])
-            reasons.append("VirusTotal: {} engines flagged the file".format(malicious))
+            add(
+                "virustotal",
+                "VirusTotal: {} engines flagged the file".format(malicious),
+                min(50, malicious * WEIGHTS["vt_detection"]),
+            )
 
-    if not author and not comments:
-        score += WEIGHTS["no_metadata"]
-        reasons.append("no usable metadata")
+    if extension in METADATA_EXTENSIONS and not author and not comments:
+        add("no_metadata", "no usable metadata", WEIGHTS["no_metadata"])
 
-    return max(0, min(100, score)), reasons
+    score = max(0, min(100, sum(item["points"] for item in findings)))
+    return score, findings

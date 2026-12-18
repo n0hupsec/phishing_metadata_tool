@@ -1,22 +1,14 @@
 ﻿# -*- coding: utf-8 -*-
 """VirusTotal lookups by SHA-256. The file is never uploaded."""
 
-import hashlib
-
 try:
     import requests
 except ImportError:
     requests = None
 
+from .hashing import file_sha256
+
 API_URL = "https://www.virustotal.com/api/v3/files/{}"
-
-
-def file_sha256(path):
-    digest = hashlib.sha256()
-    with open(path, "rb") as handle:
-        for chunk in iter(lambda: handle.read(65536), b""):
-            digest.update(chunk)
-    return digest.hexdigest()
 
 
 def lookup(path, api_key):

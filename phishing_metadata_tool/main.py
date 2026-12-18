@@ -21,8 +21,8 @@ def scan(paths, eml=None, api_key=None):
         try:
             metadata = extract_metadata(path)
             vt_result = virustotal.lookup(path, api_key)
-            score, reasons = scoring.calculate_risk_score(metadata, headers, path, vt_result)
-            results.append(report.build(path, headers, metadata, score, reasons, vt_result))
+            score, findings = scoring.calculate_risk_score(metadata, headers, path, vt_result)
+            results.append(report.build(path, headers, metadata, score, findings, vt_result))
         except Exception as exc:
             results.append({"file": path, "error": str(exc)})
     return results

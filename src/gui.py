@@ -1,70 +1,101 @@
+﻿# -*- coding: utf-8 -*-
+"""Graphical interface for Phishing Metadata Tool."""
 
-import tkinter as tk
-from tkinter import filedialog, messagebox, scrolledtext
+import os
 import subprocess
 import sys
+import tkinter as tk
+from tkinter import filedialog, messagebox, scrolledtext
+
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+MAIN_SCRIPT = os.path.join(BASE_DIR, "main.py")
+
 
 class PhishingScannerGUI:
     def __init__(self, root):
         self.root = root
         self.root.title("Phishing Metadata Tool v2.1")
-        self.root.geometry("800x600")
-        self.bg_color = "#2b2b2b"
-        self.fg_color = "#ffffff"
-        self.root.configure(bg=self.bg_color)
-        self.main_frame = tk.Frame(root, bg=self.bg_color)
-        self.main_frame.pack(fill=tk.BOTH, expand=True, padx=10, pady=10)
-        tk.Label(self.main_frame, text="PHISHING METADATA ANALYZER", font=("Arial", 18, "bold"), bg=self.bg_color, fg="#00ff00").pack(pady=10)
-        tk.Label(self.main_frame, text="API Key VirusTotal (Optional):", bg=self.bg_color, fg=self.fg_color).pack(anchor="w")
-        self.api_key_entry = tk.Entry(self.main_frame, width=50, bg="#3b3b3b", fg="white", insertbackground="white")
-        self.api_key_entry.pack(pady=5)
-        tk.Label(self.main_frame, text="Sender Email:", bg=self.bg_color, fg=self.fg_color).pack(anchor="w")
-        self.email_entry = tk.Entry(self.main_frame, width=50, bg="#3b3b3b", fg="white", insertbackground="white")
-        self.email_entry.pack(pady=5)
-        btn_frame = tk.Frame(self.main_frame, bg=self.bg_color)
-        btn_frame.pack(pady=10)
-        tk.Button(btn_frame, text="Select Files", command=self.select_files, bg="#4CAF50", fg="white", width=20).pack(side=tk.LEFT, padx=5)
-        self.file_label = tk.Label(btn_frame, text="No files selected", bg=self.bg_color, fg="#aaaaaa", width=40)
-        self.file_label.pack(side=tk.LEFT, padx=5)
-        tk.Button(self.main_frame, text="ANALYZE", command=self.run_analysis, bg="#00bcd4", fg="white", font=("Arial", 12, "bold"), height=2).pack(fill=tk.X, pady=20)
-        self.output = scrolledtext.ScrolledText(self.main_frame, width=70, height=20, bg="#1a1a1a", fg="#00ff00", font=("Consolas", 10))
-        self.output.pack(fill=tk.BOTH, expand=True)
+        self.root.geometry("820x640")
+        self.root.configure(bg="#2b2b2b")
         self.selected_files = []
+        self.eml_path = ""
+        self._build()
 
-    def select_files(self):
-        files = filedialog.askopenfilenames()
+    def _build(self):
+        bg = "#2b2b2b"
+        fg = "#ffffff"
+        frame = tk.Frame(self.root, bg=bg)
+        frame.pack(fill=tk.BOTH, expand=True, padx=10, pady=10)
+
+        tk.Label(frame, text="PHISHING METADATA ANALYZER", font=("Arial", 17, "bold"),
+                 bg=bg, fg="#00ff00").pack(pady=8)
+
+        tk.Label(frame, text="VirusTotal API key (opcional):", bg=bg, fg=fg).pack(anchor="w")
+        self.api_entry = tk.Entry(frame, width=60, bg="#3b3b3b", fg="white", insertbackground="white")
+        self.api_entry.pack(pady=4)
+
+        row = tk.Frame(frame, bg=bg)
+        row.pack(fill=tk.X, pady=6)
+        tk.Button(row, text="Adjuntar correo .eml", command=self.pick_eml,
+                  bg="#555555", fg="white").pack(side=tk.LEFT, padx=4)
+        self.eml_label = tk.Label(row, text="sin correo", bg=bg, fg="#aaaaaa")
+        self.eml_label.pack(side=tk.LEFT, padx=4)
+
+        row2 = tk.Frame(frame, bg=bg)
+        row2.pack(fill=tk.X, pady=6)
+        tk.Button(row2, text="Seleccionar archivos", command=self.pick_files,
+                  bg="#4CAF50", fg="white").pack(side=tk.LEFT, padx=4)
+        self.files_label = tk.Label(row2, text="ningun archivo", bg=bg, fg="#aaaaaa")
+        self.files_label.pack(side=tk.LEFT, padx=4)
+
+        tk.Button(frame, text="ANALIZAR", command=self.run, bg="#00bcd4", fg="white",
+                  font=("Arial", 12, "bold"), height=2).pack(fill=tk.X, pady=14)
+
+        self.output = scrolledtext.ScrolledText(frame, height=20, bg="#1a1a1a", fg="#00ff00",
+                                                font=("Consolas", 10))
+        self.output.pack(fill=tk.BOTH, expand=True)
+
+    def pick_files(self):
+        files = filedialog.askopenfilenames(title="Seleccionar archivos")
         if files:
-            self.selected_files = files
-            self.file_label.config(text=str(len(files)) + " files selected", fg="white")
+            self.selected_files = list(files)
+            self.files_label.config(text="{} archivos".format(len(files)), fg="white")
 
-    def run_analysis(self):
+    def pick_eml(self):
+        path = filedialog.askopenfilename(title="Seleccionar correo .eml",
+                                          filetypes=[("Correo", "*.eml"), ("Todos", "*.*")])
+        if path:
+            self.eml_path = path
+            self.eml_label.config(text=os.path.basename(path), fg="white")
+
+    def run(self):
         if not self.selected_files:
-            messagebox.showwarning("Warning", "Select at least one file.")
+            messagebox.showwarning("Aviso", "Selecciona al menos un archivo.")
             return
-        api_key = self.api_key_entry.get()
-        email = self.email_entry.get()
-        self.output.delete(1.0, tk.END)
-        self.output.insert(tk.END, "STARTING ANALYSIS...\n")
-        cmd = [sys.executable, "main.py", "--files"] + list(self.selected_files)
-        if email:
-            cmd.extend(["--eml", "prueba_correo.eml"])
+
+        command = [sys.executable, MAIN_SCRIPT, "--files"] + list(self.selected_files)
+        if self.eml_path:
+            command.extend(["--eml", self.eml_path])
+        api_key = self.api_entry.get().strip()
         if api_key:
-            cmd.extend(["--api_key", api_key])
+            command.extend(["--api_key", api_key])
+
+        self.output.delete("1.0", tk.END)
+        self.output.insert(tk.END, "Ejecutando analisis...\n")
+
         try:
-            process = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, encoding="utf-8")
-            while True:
-                output = process.stdout.readline()
-                if output == "" and process.poll() is not None:
-                    break
-                if output:
-                    self.output.insert(tk.END, output)
-            rc = process.poll()
-            if rc != 0:
-                self.output.insert(tk.END, "Error: Exit code " + str(rc) + "\n")
-        except Exception as e:
-            self.output.insert(tk.END, "Error: " + str(e) + "\n")
+            process = subprocess.Popen(command, stdout=subprocess.PIPE,
+                                       stderr=subprocess.STDOUT, text=True, encoding="utf-8")
+            for line in process.stdout:
+                self.output.insert(tk.END, line)
+            code = process.wait()
+            if code != 0:
+                self.output.insert(tk.END, "El proceso termino con codigo {}\n".format(code))
+        except Exception as exc:
+            self.output.insert(tk.END, "Error: {}\n".format(exc))
+
 
 if __name__ == "__main__":
     root = tk.Tk()
-    app = PhishingScannerGUI(root)
+    PhishingScannerGUI(root)
     root.mainloop()

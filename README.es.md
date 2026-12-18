@@ -1,70 +1,67 @@
-﻿# Phishing Metadata Tool v2.1
+﻿
+Phishing Metadata Tool v2.1
+English | Español
 
-**[English](README.md)** \| **[Español](README.es.md)**
+Analisis forense de adjuntos de correo electronico. Correlaciona los metadatos del archivo con las cabeceras SMTP y devuelve una puntuacion de riesgo de 0 a 100.
 
-Herramienta automatizada de análisis forense para correo electrónico diseñada para detectar amenazas a través de la inspección profunda de metadatos y cabeceras SMTP.
+Que hace
+La herramienta lee dos fuentes y las compara:
 
-## Descripción
+El adjunto: autor, comentarios, productor, titulo.
+El correo: From, Received-SPF, DKIM-Signature.
+Cuando el dominio del autor del archivo no coincide con el dominio del remitente, la puntuacion sube. Lo mismo ocurre con DKIM ausente, SPF fallido, extensiones ejecutables y lenguaje de urgencia escondido en los metadatos.
 
-Este proyecto implementa un pipeline de análisis inteligente que correlaciona información del archivo adjunto con los encabezados del correo electrónico. Utiliza técnicas heurísticas y reglas de negocio para evaluar el riesgo de seguridad de cada adjunto antes de que el usuario final lo abra.
+Caracteristicas
+Extraccion de metadatos para DOCX, PDF y OLE
+Analisis de cabeceras SMTP (SPF, DKIM)
+Deteccion de Domain Mismatch entre remitente y autor del archivo
+Deteccion de extensiones peligrosas (.exe, .bat, .vbs, .js, .ps1, .lnk)
+Puntuacion de riesgo 0-100 con clasificacion por bandas
+Consulta opcional a VirusTotal
+Interfaz grafica en Tkinter
+Requisitos
+Python 3.10 o superior. En Windows los bindings de magic vienen de python-magic-bin. En Linux y macOS vienen de python-magic mas la libreria de sistema libmagic.
 
-## Qué hace la herramienta
-
-El objetivo es prevenir la descarga de archivos infectados o falsificados. La herramienta analiza dos fuentes diferentes:
-1. **El archivo adjunto**: Sus metadatos, tipo y autor.
-2. **El correo electrónico**: Sus encabezados SMTP (SPF, DKIM) y remitente.
-
-Si hay una inconsistencia, el sistema alerta automáticamente.
-
-## Características Principales
-
-- **Extracción de Metadatos**: Lee información oculta en DOCX, PDF y otros formatos (autor, comentarios, fecha).
-- **Análisis de Headers**: Verifica la autenticidad del correo (SPF y DKIM).
-- **Detección de Domain Mismatch**: Detecta cuando el autor del archivo no coincide con el remitente del correo.
-- **Riesgo de Ejecución**: Identifica archivos peligrosos como .exe, .bat, .vbs, .js, .ps1 o .lnk.
-- **Puntuación de Riesgo**: Asigna un puntaje (0-100) para priorizar la acción.
-- **Interfaz Gráfica (GUI)**: Interfaz moderna para uso fácil.
-- **VirusTotal**: (Opcional) Consulta la nube para verificar el archivo.
-
-## Stack Tecnológico
-
-- **Python 3.x**: Lenguaje principal
-- **olefile**: Lectura de archivos binarios de Office
-- **python-docx**: Procesamiento de documentos Word
-- **python-magic**: Identificación de tipos de archivo
-- **requests**: API de VirusTotal
-- **tkinter**: Interfaz gráfica
-
-## Instalación
-
-`powershell
+Instalacion
+powershell
 py -m pip install -r requirements.txt
 Uso
-Interfaz Gráfica (Recomendada)
+Interfaz grafica
 powershell
 py src\gui.py
-Línea de Comandos (CLI)
+Linea de comandos
 powershell
 py src\main.py --files archivo.docx --eml correo.eml
-Estructura del Proyecto
-Phishing/
-├── src/           # Código fuente
-│   ├── main.py    # Motor CLI
-│   ├── gui.py     # Interfaz gráfica
-│   └── install.py # Instalador
-├── tests/         # Archivos de prueba
-├── bin/          # Utilidades
-├── docs/         # Documentación
-└── requirements.txt
-Proceso de Análisis
-El sistema evalúa 4 vectores de seguridad en tiempo real:
+Varios adjuntos y consulta a VirusTotal:
 
-Validación de Origen: ¿El autor del archivo coincide con el remitente?
-Integridad del Correo: ¿El correo tiene firmas SPF y DKIM válidas?
-Heurística de Archivo: ¿Hay palabras clave sospechosas en comentarios o atributos?
-Riesgo de Ejecución: ¿Es el archivo un ejecutable oculto?
+powershell
+py src\main.py --files a.docx b.pdf c.bat --eml correo.eml --api_key TU_CLAVE
+La clave tambien puede venir de la variable de entorno VT_API_KEY.
+
+Puntuacion
+SenalPuntos
+Domain mismatch+40
+Extension peligrosa+50
+SPF fallido+30
+DKIM ausente+20
+Autor generico+20
+Lenguaje de urgencia+15
+SPF valido-10
+Sin metadatos utiles+5
+Bandas: 0-29 seguro, 30-69 sospechoso, 70-100 peligroso.
+
+Estructura del proyecto
+Phishing/
+  src/          main.py, gui.py
+  tests/        run_tests.py, malicious/
+  requirements.txt
+  pyproject.toml
+  LICENSE
+Tests
+powershell
+py tests\run_tests.py
 Autor
-@n0hupsec - https://github.com/n0hupsec
+n0hupsec
 
 Licencia
-MIT License
+MIT

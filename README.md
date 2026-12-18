@@ -1,43 +1,73 @@
 ﻿# Phishing Metadata Tool v2.1
 
-**[English](README.md)** \| **[Español](README.es.md)**
+**[English](README.md)** | **[Español](README.es.md)**
 
-Automated forensic analysis tool for email designed to detect threats through deep inspection of metadata and SMTP headers.
+Forensic analysis of email attachments. Correlates attachment metadata with SMTP headers and returns a risk score from 0 to 100.
 
-## Description
+## What it does
 
-This project implements an intelligent analysis pipeline that correlates metadata from email attachments with SMTP headers. Uses heuristic techniques and business rules to evaluate the security risk of each attachment before the end user opens it.
+The tool reads two sources and compares them:
 
-## What the tool does
+1. The attachment: author, comments, producer, title.
+2. The email: `From`, `Received-SPF`, `DKIM-Signature`.
 
-The goal is to prevent downloading infected or forged files. The tool analyzes two different sources:
-1. **The attachment**: Its metadata, type and author.
-2. **The email**: Its SMTP headers (SPF, DKIM) and sender.
+When the attachment author's domain does not match the sender's domain the score goes up. Same with missing DKIM, failing SPF, executable extensions and urgency language hidden in metadata.
 
-If there is an inconsistency, the system automatically alerts.
+## Features
 
-## Main Features
+- Metadata extraction for DOCX, PDF and OLE formats
+- SMTP header analysis (SPF, DKIM)
+- Domain mismatch detection between sender and file author
+- Risky extension detection (`.exe`, `.bat`, `.vbs`, `.js`, `.ps1`, `.lnk`)
+- Risk score 0-100 with severity classification
+- Optional VirusTotal lookup
+- Tkinter GUI
 
-- **Metadata Extraction**: Reads hidden information in DOCX, PDF and other formats.
-- **Header Analysis**: Verifies email authenticity (SPF and DKIM).
-- **Domain Mismatch Detection**: Detects when the file author does not match the sender.
-- **Execution Risk**: Identifies dangerous files (.exe, .bat, .vbs).
-- **Graphical Interface (GUI)**: Modern interface for easy use.
-- **VirusTotal**: (Optional) Cloud verification.
+## Requirements
+
+Python 3.10 or newer. On Windows the `magic` bindings come from `python-magic-bin`. On Linux and macOS they come from `python-magic` plus the `libmagic` system library.
 
 ## Installation
 
-`powershell
+```powershell
 py -m pip install -r requirements.txt
 Usage
-Graphical Interface
+GUI
 powershell
 py src\gui.py
-Command Line
+Command line
 powershell
 py src\main.py --files archivo.docx --eml correo.eml
+Several attachments and a VirusTotal lookup:
+
+powershell
+py src\main.py --files a.docx b.pdf c.bat --eml correo.eml --api_key TU_CLAVE
+The key can also come from the VT_API_KEY environment variable.
+
+Scoring
+SignalPoints
+Domain mismatch+40
+Risky extension+50
+SPF fail+30
+DKIM missing+20
+Generic author+20
+Urgency language+15
+SPF pass-10
+No usable metadata+5
+Bands: 0-29 safe, 30-69 suspicious, 70-100 dangerous.
+
+Project layout
+Phishing/
+  src/          main.py, gui.py
+  tests/        run_tests.py, malicious/
+  requirements.txt
+  pyproject.toml
+  LICENSE
+Tests
+powershell
+py tests\run_tests.py
 Author
-@n0hupsec - https://github.com/n0hupsec
+n0hupsec
 
 License
-MIT License
+MIT

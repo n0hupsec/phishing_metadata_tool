@@ -1,0 +1,26 @@
+﻿[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "phishing-metadata-tool"
+version = "2.1.0"
+description = "Forensic analysis of email attachments through metadata and SMTP headers."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "n0hupsec", url = "https://github.com/n0hupsec" }]
+dependencies = [
+    "olefile",
+    "python-docx",
+    "pypdf",
+    "requests",
+    "python-magic-bin>=0.4.14; sys_platform == 'win32'",
+    "python-magic; sys_platform != 'win32'",
+]
+
+[project.scripts]
+phishing-tool = "src.main:main"
+
+[tool.setuptools]
+packages = ["src"]

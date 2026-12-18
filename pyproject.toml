@@ -28,6 +28,7 @@ phishing-tool = "phishing_metadata_tool.main:main"
 
 [project.optional-dependencies]
 dev = ["pytest>=7"]
+icon = ["Pillow>=10"]
 
 [tool.setuptools.packages.find]
 where = ["."]
@@ -36,3 +37,6 @@ include = ["phishing_metadata_tool*"]
 [tool.pytest.ini_options]
 pythonpath = ["."]
 testpaths = ["tests"]
+
+[tool.setuptools.package-data]
+phishing_metadata_tool = ["assets/*.ico", "assets/*.png"]

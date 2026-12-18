@@ -2,7 +2,7 @@
 """Report building and text rendering."""
 
 import os
-from datetime import datetime, timezone
+from datetime import datetime
 
 from .. import __version__
 from .extract import get_mime_type
@@ -27,7 +27,7 @@ def build(path, headers, metadata, score, findings, vt_result=None, extras=None)
     extras = extras or {}
     document = {
         "schema_version": SCHEMA_VERSION,
-        "generated_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "generated_at": datetime.now().astimezone().isoformat(timespec="seconds"),
         "tool_version": __version__,
         "file": os.path.basename(path),
         "size": os.path.getsize(path),
@@ -67,11 +67,11 @@ def _field(label, value):
 
 
 def _split_timestamp(value):
-    """Return (YY-MM-DD, HH:MM:SS) from an ISO 8601 UTC timestamp."""
+    """Return (YY-MM-DD, HH:MM:SS) from an ISO 8601 timestamp."""
     if not value:
         return "", ""
     try:
-        stamp = datetime.strptime(value, "%Y-%m-%dT%H:%M:%SZ")
+        stamp = datetime.fromisoformat(value)
     except ValueError:
         return value, ""
     return stamp.strftime("%y-%m-%d"), stamp.strftime("%H:%M:%S")

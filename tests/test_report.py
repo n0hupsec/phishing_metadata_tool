@@ -26,7 +26,7 @@ def test_report_fields():
     assert result["size"] > 0
     assert result["score"] == 90
     assert result["severity"] == "dangerous"
-    assert result["generated_at"].endswith("Z")
+    assert "T" in result["generated_at"]
     assert any(item["code"] == "domain_mismatch" for item in result["findings"])
 
 
